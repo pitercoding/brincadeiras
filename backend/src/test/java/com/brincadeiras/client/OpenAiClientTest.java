@@ -52,12 +52,13 @@ class OpenAiClientTest {
                 {"id":"x","choices":[{"index":0,"finish_reason":"stop",
                  "message":{"role":"assistant","content":"  hello  "}}],"usage":{"total_tokens":5}}""");
 
-        String answer = new OpenAiClient(baseUrl, "test-key", "test-model").generate("hi");
+        String answer = new OpenAiClient(baseUrl, "test-key", "test-model").generateJson("hi");
 
         assertEquals("hello", answer);
         assertEquals("Bearer test-key", receivedAuth.get());
         assertTrue(receivedBody.get().contains("\"model\":\"test-model\""));
-        assertTrue(receivedBody.get().contains("\"max_tokens\":350"));
+        assertTrue(receivedBody.get().contains("\"max_tokens\":600"));
+        assertTrue(receivedBody.get().contains("\"response_format\":{\"type\":\"json_object\"}"));
         assertTrue(receivedBody.get().contains("\"role\":\"user\""));
         assertTrue(receivedBody.get().contains("\"content\":\"hi\""));
     }
@@ -68,7 +69,7 @@ class OpenAiClientTest {
 
         OpenAiClient client = new OpenAiClient(baseUrl, "test-key", "test-model");
 
-        assertThrows(AiServiceException.class, () -> client.generate("hi"));
+        assertThrows(AiServiceException.class, () -> client.generateJson("hi"));
     }
 
     @Test
@@ -77,13 +78,23 @@ class OpenAiClientTest {
 
         OpenAiClient client = new OpenAiClient(baseUrl, "test-key", "test-model");
 
-        assertThrows(AiServiceException.class, () -> client.generate("hi"));
+        assertThrows(AiServiceException.class, () -> client.generateJson("hi"));
+    }
+
+    @Test
+    void rejectsAnswerCutOffByTokenLimit() {
+        respond(200, """
+                {"choices":[{"finish_reason":"length","message":{"role":"assistant","content":"{\\"title\\":"}}]}""");
+
+        OpenAiClient client = new OpenAiClient(baseUrl, "test-key", "test-model");
+
+        assertThrows(AiServiceException.class, () -> client.generateJson("hi"));
     }
 
     @Test
     void failsWithoutApiKey() {
         OpenAiClient client = new OpenAiClient(baseUrl, "", "test-model");
 
-        assertThrows(AiServiceException.class, () -> client.generate("hi"));
+        assertThrows(AiServiceException.class, () -> client.generateJson("hi"));
     }
 }

@@ -40,7 +40,7 @@ function NewActivity() {
     setLoading(true);
 
     try {
-      const res = await api.post("/activities", {
+      await api.post("/activities", {
         title: title.trim(),
         description: description.trim(),
         materials: materials.split(",").map((m) => m.trim()).filter((m) => m),
@@ -53,7 +53,8 @@ function NewActivity() {
       setMaterials("");
       setAgeRange("");
 
-      navigate("/", { state: { newActivity: res.data } });
+      // Home loads the list from the API, which already includes the new activity
+      navigate("/");
     } catch (err) {
       console.error(err.response?.data);
       toast.error(err.response?.data?.message || "Error creating the activity");

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import api from "../services/api";
 import ActivityFilter from "../components/ActivityFilter";
 import GenerateActivityModal from "../components/GenerateActivityModal";
@@ -10,18 +10,13 @@ function Home() {
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const location = useLocation();
 
   useEffect(() => {
     api
       .get("/activities")
       .then((res) => {
-        let data = res.data;
-        if (location.state?.newActivity) {
-          data = [location.state.newActivity, ...data];
-        }
-        setActivities(data);
-        setFiltered(data);
+        setActivities(res.data);
+        setFiltered(res.data);
         setLoading(false);
       })
       .catch((err) => {
@@ -29,7 +24,7 @@ function Home() {
         errorToast("Could not load the activities 😢");
         setLoading(false);
       });
-  }, [location.state]);
+  }, []);
 
   const filterActivities = ({ search, ageRange, material }) => {
     const result = activities.filter((a) => {

@@ -1,10 +1,13 @@
 package com.brincadeiras.controller;
 
+import com.brincadeiras.config.RateLimiter;
 import com.brincadeiras.dto.CadastrarAtividadeRequest;
+import com.brincadeiras.exception.TooManyRequestsException;
 import com.brincadeiras.dto.GerarAtividadeRequest;
 import com.brincadeiras.model.Atividade;
 import com.brincadeiras.service.AtividadeService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,7 @@ import java.util.List;
 public class AtividadeController {
 
     private final AtividadeService atividadeService;
+    private final RateLimiter aiRateLimiter;
 
     // ========== CADASTRAR ATIVIDADE MANUAL ==========
     @PostMapping
@@ -65,8 +69,15 @@ public class AtividadeController {
 
     // ========== IA — GERAÇÃO ==========
     @PostMapping("/gerar")
-    public ResponseEntity<Atividade> gerarAtividadeComIA(@RequestBody @Valid GerarAtividadeRequest request) {
-        log.info("Requisição recebida para gerar atividade com IA: {}", request);
+    public ResponseEntity<Atividade> gerarAtividadeComIA(@RequestBody @Valid GerarAtividadeRequest request,
+                                                         HttpServletRequest httpRequest) {
+        // Each call costs money, so limit how often a single client can trigger it
+        if (!aiRateLimiter.tryAcquire(httpRequest.getRemoteAddr())) {
+            throw new TooManyRequestsException(
+                    "Limite de gerações com IA atingido. Tente novamente mais tarde.",
+                    aiRateLimiter.retryAfterSeconds());
+        }
+        log.info("Requisição recebida para gerar atividade com IA");
         Atividade atividadeGerada = atividadeService.gerarAtividadeComIA(request);
         return ResponseEntity.ok(atividadeGerada);
     }

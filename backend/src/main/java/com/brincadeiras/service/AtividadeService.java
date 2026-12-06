@@ -1,18 +1,16 @@
 package com.brincadeiras.service;
 
+import com.brincadeiras.client.OpenAiClient;
 import com.brincadeiras.dto.CadastrarAtividadeRequest;
 import com.brincadeiras.dto.GerarAtividadeRequest;
-import com.brincadeiras.exception.AiServiceException;
 import com.brincadeiras.model.Atividade;
 import com.brincadeiras.repository.AtividadeRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -21,21 +19,13 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.theokanning.openai.OpenAiService;
-import com.theokanning.openai.completion.chat.*;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AtividadeService {
 
     private final AtividadeRepository atividadeRepository;
-
-    @Value("${openai.api.key}")
-    private String openAiApiKey;
-
-    @Value("${openai.model}")
-    private String openAiModel;
+    private final OpenAiClient openAiClient;
 
     // ========================= CRUD ========================= //
     public Atividade postAtividade(Atividade atividade) {
@@ -87,27 +77,9 @@ public class AtividadeService {
         return atividadeRepository.save(existente);
     }
 
-    // Reused across requests: each OpenAiService owns a thread pool that is never released.
-    private OpenAiService openAiService;
-
-    private synchronized OpenAiService openAiService() {
-        if (openAiService == null) {
-            if (openAiApiKey == null || openAiApiKey.isBlank()) {
-                throw new AiServiceException("Chave da OpenAI não configurada", null);
-            }
-            openAiService = new OpenAiService(openAiApiKey, Duration.ofSeconds(30));
-        }
-        return openAiService;
-    }
-
     // ========================= IA — GERAÇÃO DE OBJETO COMPLETO ========================= //
     public Atividade gerarAtividadeComIA(GerarAtividadeRequest request) {
-        String modelToUse = "gpt-3.5-turbo";
-        if (openAiModel != null && !openAiModel.isBlank() && !openAiModel.equals("gpt-5-nano")) {
-            modelToUse = openAiModel;
-        }
-        log.info("Gerando atividade completa com IA usando modelo: {}", modelToUse);
-
+        log.info("Gerando atividade completa com IA");
 
         // Prompt aprimorado para garantir um formato de saída estruturado e fácil de parsear
         String prompt = String.format(
@@ -122,22 +94,7 @@ public class AtividadeService {
                         : "Use materiais comuns encontrados em casa."
         );
 
-        ChatMessage message = new ChatMessage("user", prompt);
-        ChatCompletionRequest completionRequest = ChatCompletionRequest.builder()
-                .model(modelToUse)
-                .messages(List.of(message))
-                .temperature(0.8)
-                .maxTokens(350)
-                .build();
-
-        String textoGerado;
-        try {
-            ChatCompletionResult result = openAiService().createChatCompletion(completionRequest);
-            textoGerado = result.getChoices().get(0).getMessage().getContent().trim();
-        } catch (RuntimeException e) {
-            log.error("Falha ao chamar a OpenAI: {}", e.getMessage());
-            throw new AiServiceException("Falha ao gerar atividade com IA", e);
-        }
+        String textoGerado = openAiClient.generate(prompt);
 
         log.info("Texto gerado pela IA:\n{}", textoGerado);
 

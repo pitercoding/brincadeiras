@@ -1,5 +1,6 @@
 package com.brincadeiras.service;
 
+import com.brincadeiras.dto.CadastrarAtividadeRequest;
 import com.brincadeiras.dto.GerarAtividadeRequest;
 import com.brincadeiras.model.Atividade;
 import com.brincadeiras.repository.AtividadeRepository;
@@ -64,16 +65,15 @@ public class AtividadeService {
 
     public void deleteAtividade(String id) {
         log.info("Deletando atividade com id: {}", id);
-        try {
-            atividadeRepository.deleteById(id);
-            log.info("Atividade deletada com sucesso.");
-        } catch (Exception e) {
-            log.error("Erro ao deletar atividade: {}", e.getMessage());
-            throw e;
+        if (!atividadeRepository.existsById(id)) {
+            log.warn("Atividade com id {} não encontrada", id);
+            throw new NoSuchElementException("Atividade não encontrada");
         }
+        atividadeRepository.deleteById(id);
+        log.info("Atividade deletada com sucesso.");
     }
 
-    public Atividade updateAtividade(String id, Atividade novaAtividade) {
+    public Atividade updateAtividade(String id, CadastrarAtividadeRequest novaAtividade) {
         log.info("Atualizando atividade com id: {}", id);
         Atividade existente = getAtividadeById(id);
 
@@ -81,14 +81,8 @@ public class AtividadeService {
         existente.setDescricao(novaAtividade.getDescricao());
         existente.setMateriais(novaAtividade.getMateriais());
         existente.setFaixaEtaria(novaAtividade.getFaixaEtaria());
-        existente.setTipo(novaAtividade.getTipo());
 
-        try {
-            return atividadeRepository.save(existente);
-        } catch (Exception e) {
-            log.error("Erro ao atualizar atividade: {}", e.getMessage());
-            throw e;
-        }
+        return atividadeRepository.save(existente);
     }
 
     // ========================= IA — GERAÇÃO DE OBJETO COMPLETO ========================= //

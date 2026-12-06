@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import api from "../services/api";
+import api, { ADMIN_KEY_STORAGE } from "../services/api";
 import { errorToast, infoToast, successToast } from "../utils/toast";
 
 function DetalheAtividade() {
@@ -11,6 +11,23 @@ function DetalheAtividade() {
   const [form, setForm] = useState({});
   const [loading, setLoading] = useState(true);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [adminKey, setAdminKey] = useState(
+    () => sessionStorage.getItem(ADMIN_KEY_STORAGE) || ""
+  );
+
+  const handleAdminKeyChange = (e) => {
+    setAdminKey(e.target.value);
+    sessionStorage.setItem(ADMIN_KEY_STORAGE, e.target.value);
+  };
+
+  const handleWriteError = (err, fallbackMsg) => {
+    console.error(err);
+    if (err.response?.status === 401) {
+      errorToast("Chave de administrador ausente ou inválida 🔑");
+    } else {
+      errorToast(fallbackMsg);
+    }
+  };
 
   useEffect(() => {
     api
@@ -64,8 +81,7 @@ function DetalheAtividade() {
       setEditando(false);
       successToast("Atividade atualizada com sucesso! 🎉");
     } catch (err) {
-      console.error(err);
-      errorToast("Erro ao atualizar a atividade 😢");
+      handleWriteError(err, "Erro ao atualizar a atividade 😢");
     }
   };
 
@@ -75,8 +91,7 @@ function DetalheAtividade() {
       successToast("Atividade excluída com sucesso!");
       navigate("/");
     } catch (err) {
-      console.error(err);
-      errorToast("Erro ao excluir a atividade 😢");
+      handleWriteError(err, "Erro ao excluir a atividade 😢");
     } finally {
       setShowConfirm(false);
     }
@@ -124,6 +139,14 @@ function DetalheAtividade() {
               value={form.faixaEtaria}
               onChange={handleChange}
               placeholder="Faixa Etária"
+              className="form-input"
+            />
+            <input
+              type="password"
+              value={adminKey}
+              onChange={handleAdminKeyChange}
+              placeholder="Chave de administrador"
+              autoComplete="off"
               className="form-input"
             />
 
@@ -181,6 +204,14 @@ function DetalheAtividade() {
         <div className="modal-overlay">
           <div className="modal">
             <p>Deseja realmente excluir esta atividade?</p>
+            <input
+              type="password"
+              value={adminKey}
+              onChange={handleAdminKeyChange}
+              placeholder="Chave de administrador"
+              autoComplete="off"
+              className="form-input"
+            />
             <div className="modal-actions">
               <button className="btn-confirm" onClick={deletarAtividade}>
                 Sim, excluir

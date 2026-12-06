@@ -58,8 +58,8 @@ public class AtividadeController {
     // ========== ATUALIZAR ==========
     @PutMapping("/{id}")
     public ResponseEntity<Atividade> updateAtividade(@PathVariable String id,
-                                                     @RequestBody @Valid Atividade atividade) {
-        Atividade atualizada = atividadeService.updateAtividade(id, atividade);
+                                                     @RequestBody @Valid CadastrarAtividadeRequest request) {
+        Atividade atualizada = atividadeService.updateAtividade(id, request);
         return ResponseEntity.ok(atualizada);
     }
 

@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import api, { ADMIN_KEY_STORAGE } from "../services/api";
-import { errorToast, infoToast, successToast } from "../utils/toast";
+import { useCallback, useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import api, { ADMIN_KEY_STORAGE, AGE_RANGES } from "../services/api";
+import { errorToast, successToast } from "../utils/toast";
+import LoadingMessage from "../components/LoadingMessage";
+import Modal from "../components/Modal";
 
 function ActivityDetail() {
   const { id } = useParams();
@@ -10,6 +12,7 @@ function ActivityDetail() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null); // "not-found" | "failed" | null
   const [showConfirm, setShowConfirm] = useState(false);
   const [adminKey, setAdminKey] = useState(
     () => sessionStorage.getItem(ADMIN_KEY_STORAGE) || ""
@@ -29,20 +32,26 @@ function ActivityDetail() {
     }
   };
 
-  useEffect(() => {
-    api
+  const loadActivity = useCallback(() => {
+    setLoading(true);
+    setLoadError(null);
+    return api
       .get(`/activities/${id}`)
       .then((res) => {
         setActivity(res.data);
         setForm(res.data);
-        setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching activity:", err);
+        setLoadError(err.response?.status === 404 ? "not-found" : "failed");
         errorToast("Could not load the activity 😢");
-        setLoading(false);
-      });
+      })
+      .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    loadActivity();
+  }, [loadActivity]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -62,7 +71,7 @@ function ActivityDetail() {
     }
 
     if (!form.ageRange?.trim()) {
-      errorToast("Enter the age range 🧒");
+      errorToast("Select the age range 🧒");
       return;
     }
 
@@ -97,11 +106,30 @@ function ActivityDetail() {
     }
   };
 
-  if (loading) return <p>Loading details...</p>;
+  if (loading) return <LoadingMessage label="Loading details..." />;
+
   if (!activity) {
-    infoToast("Activity not found.");
-    return <p>Activity not found.</p>;
+    return (
+      <div className="status-message" role="alert">
+        <p>
+          {loadError === "not-found"
+            ? "Activity not found."
+            : "Could not load the activity. Check your connection and try again."}
+        </p>
+        {loadError === "failed" && (
+          <button type="button" className="filter-btn" onClick={loadActivity}>
+            Try again
+          </button>
+        )}
+        <Link to="/" className="status-link">Back to activities</Link>
+      </div>
+    );
   }
+
+  // Keep an unknown legacy value selectable instead of silently changing it
+  const ageOptions = AGE_RANGES.includes(form.ageRange) || !form.ageRange
+    ? AGE_RANGES
+    : [form.ageRange, ...AGE_RANGES];
 
   return (
     <div className="detail-container">
@@ -114,6 +142,7 @@ function ActivityDetail() {
               value={form.title}
               onChange={handleChange}
               placeholder="Title"
+              aria-label="Title"
               className="form-input"
             />
             <textarea
@@ -121,6 +150,7 @@ function ActivityDetail() {
               value={form.description}
               onChange={handleChange}
               placeholder="Description"
+              aria-label="Description"
               className="form-textarea"
             />
             <input
@@ -131,21 +161,28 @@ function ActivityDetail() {
                 setForm({ ...form, materials: e.target.value.split(",") })
               }
               placeholder="Materials (comma separated)"
+              aria-label="Materials (comma separated)"
               className="form-input"
             />
-            <input
-              type="text"
+            <select
               name="ageRange"
               value={form.ageRange}
               onChange={handleChange}
-              placeholder="Age range (e.g. 4-6)"
+              aria-label="Age range"
               className="form-input"
-            />
+            >
+              {ageOptions.map((range) => (
+                <option key={range} value={range}>
+                  {range} years
+                </option>
+              ))}
+            </select>
             <input
               type="password"
               value={adminKey}
               onChange={handleAdminKeyChange}
               placeholder="Admin key"
+              aria-label="Admin key"
               autoComplete="off"
               className="form-input"
             />
@@ -201,30 +238,33 @@ function ActivityDetail() {
 
       {/* Confirmation modal */}
       {showConfirm && (
-        <div className="modal-overlay">
-          <div className="modal">
-            <p>Do you really want to delete this activity?</p>
-            <input
-              type="password"
-              value={adminKey}
-              onChange={handleAdminKeyChange}
-              placeholder="Admin key"
-              autoComplete="off"
-              className="form-input"
-            />
-            <div className="modal-actions">
-              <button className="btn-confirm" onClick={deleteActivity}>
-                Yes, delete
-              </button>
-              <button
-                className="btn-cancel"
-                onClick={() => setShowConfirm(false)}
-              >
-                Cancel
-              </button>
-            </div>
+        <Modal
+          titleId="confirm-delete-title"
+          className="modal"
+          onClose={() => setShowConfirm(false)}
+        >
+          <p id="confirm-delete-title">Do you really want to delete this activity?</p>
+          <input
+            type="password"
+            value={adminKey}
+            onChange={handleAdminKeyChange}
+            placeholder="Admin key"
+            aria-label="Admin key"
+            autoComplete="off"
+            className="form-input"
+          />
+          <div className="modal-actions">
+            <button className="btn-confirm" onClick={deleteActivity}>
+              Yes, delete
+            </button>
+            <button
+              className="btn-cancel"
+              onClick={() => setShowConfirm(false)}
+            >
+              Cancel
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

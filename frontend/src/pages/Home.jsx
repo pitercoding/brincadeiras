@@ -3,27 +3,31 @@ import { Link } from "react-router-dom";
 import api from "../services/api";
 import ActivityFilter from "../components/ActivityFilter";
 import GenerateActivityModal from "../components/GenerateActivityModal";
+import LoadingMessage from "../components/LoadingMessage";
 import { errorToast, infoToast } from "../utils/toast";
 
 function Home() {
   const [activities, setActivities] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
   const loadActivities = useCallback(() => {
+    setLoading(true);
+    setLoadFailed(false);
     return api
       .get("/activities")
       .then((res) => {
         setActivities(res.data);
         setFiltered(res.data);
-        setLoading(false);
       })
       .catch((err) => {
         console.error(err);
+        setLoadFailed(true);
         errorToast("Could not load the activities 😢");
-        setLoading(false);
-      });
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -64,7 +68,56 @@ function Home() {
     setFiltered(activities);
   };
 
-  if (loading) return <p>Loading activities...</p>;
+  const renderList = () => {
+    if (loading) return <LoadingMessage label="Loading activities..." />;
+
+    if (loadFailed) {
+      return (
+        <div className="status-message" role="alert">
+          <p>Could not load the activities. Check your connection and try again.</p>
+          <button type="button" className="filter-btn" onClick={loadActivities}>
+            Try again
+          </button>
+        </div>
+      );
+    }
+
+    if (activities.length === 0) {
+      return (
+        <div className="status-message">
+          <p>No activities yet. Add one or generate one with AI!</p>
+          <Link to="/new" className="status-link">Add an activity</Link>
+        </div>
+      );
+    }
+
+    if (filtered.length === 0) {
+      return (
+        <div className="status-message">
+          <p>No activities found.</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid-container">
+        {filtered.map((a) => (
+          <Link
+            to={`/activities/${a.id}`}
+            className="activity-card"
+            key={a.id}
+          >
+            <h2 className="card-title">{a.title}</h2>
+            <p className="card-desc">{a.description}</p>
+            <p className="card-meta">
+              🎨 Materials: {a.materials.join(", ")}
+            </p>
+            <p className="card-meta">👶 Age range: {a.ageRange} years</p>
+          </Link>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="home-container content">
@@ -89,26 +142,7 @@ function Home() {
         onSaved={loadActivities}
       />
 
-      <div className="grid-container">
-        {filtered.length > 0 ? (
-          filtered.map((a) => (
-            <Link
-              to={`/activities/${a.id}`}
-              className="activity-card"
-              key={a.id}
-            >
-              <h2 className="card-title">{a.title}</h2>
-              <p className="card-desc">{a.description}</p>
-              <p className="card-meta">
-                🎨 Materials: {a.materials.join(", ")}
-              </p>
-              <p className="card-meta">👶 Age range: {a.ageRange} years</p>
-            </Link>
-          ))
-        ) : (
-          <p>No activities found.</p>
-        )}
-      </div>
+      {renderList()}
     </div>
   );
 }

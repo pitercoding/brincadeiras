@@ -70,6 +70,39 @@ describe("ActivityDetail", () => {
     expect(errorToast).toHaveBeenCalled();
   });
 
+  it("offers a retry when the activity fails to load for another reason", async () => {
+    api.get.mockRejectedValueOnce(new Error("Network Error"));
+    const user = renderDetail();
+
+    expect(await screen.findByText(/Could not load the activity\. Check your connection/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to activities" })).toHaveAttribute("href", "/");
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("heading", { name: "Paper boats" })).toBeInTheDocument();
+  });
+
+  it("edits the age range with a select limited to the known ranges", async () => {
+    api.put.mockResolvedValue({ data: { ...boats, ageRange: "8-10" } });
+    const user = renderDetail();
+    await startEditing(user);
+
+    const select = screen.getByRole("combobox", { name: "Age range" });
+    expect(select).toHaveValue("4-6");
+    await user.selectOptions(select, "8-10");
+    await user.click(screen.getByRole("button", { name: /Save/ }));
+
+    expect(api.put).toHaveBeenCalledWith("/activities/1", expect.objectContaining({ ageRange: "8-10" }));
+  });
+
+  it("keeps an unknown existing age range selectable instead of changing it", async () => {
+    api.get.mockResolvedValue({ data: { ...boats, ageRange: "3-5" } });
+    const user = renderDetail();
+    await startEditing(user);
+
+    expect(screen.getByRole("combobox", { name: "Age range" })).toHaveValue("3-5");
+  });
+
   it("does not save when the title is empty", async () => {
     const user = renderDetail();
     await startEditing(user);
@@ -131,6 +164,21 @@ describe("ActivityDetail", () => {
 
     expect(api.delete).not.toHaveBeenCalled();
     expect(screen.queryByText("Do you really want to delete this activity?")).not.toBeInTheDocument();
+  });
+
+  it("shows the confirmation as a labelled dialog that closes with Escape", async () => {
+    const user = renderDetail();
+
+    await user.click(await screen.findByRole("button", { name: /Delete/ }));
+
+    expect(
+      screen.getByRole("dialog", { name: "Do you really want to delete this activity?" })
+    ).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(api.delete).not.toHaveBeenCalled();
   });
 
   it("explains a missing admin key when delete answers 401 and stays on the page", async () => {

@@ -1,0 +1,91 @@
+import { useState } from "react";
+import { generateActivity, AGE_RANGES } from "../services/api";
+
+function GenerateActivityModal({ isOpen, onClose }) {
+  const [ageRange, setAgeRange] = useState("");
+  const [userDescription, setUserDescription] = useState("");
+  const [generatedActivity, setGeneratedActivity] = useState(null);
+  const [loadingAI, setLoadingAI] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setGeneratedActivity(null);
+
+    if (!ageRange) {
+      setError("⚠️ Select an age range to continue!");
+      return;
+    }
+
+    setLoadingAI(true);
+    try {
+      const activity = await generateActivity({
+        ageRange,
+        userDescription,
+      });
+      setGeneratedActivity(activity);
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Failed to generate activity with AI 😢");
+    } finally {
+      setLoadingAI(false);
+    }
+  };
+
+  return (
+    <div className="modal-overlay">
+      <div className="modal-content">
+        <h2>✨ Generate Activity with AI</h2>
+
+        {error && (
+          <div className="modal-error-message">
+            <p>{error}</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <label>Age range:</label>
+          <select value={ageRange} onChange={(e) => setAgeRange(e.target.value)}>
+            <option value="">Select...</option>
+            {AGE_RANGES.map((range) => (
+              <option key={range} value={range}>
+                {range} years
+              </option>
+            ))}
+          </select>
+
+          <label>Any extra suggestion (optional):</label>
+          <textarea
+            value={userDescription}
+            onChange={(e) => setUserDescription(e.target.value)}
+            placeholder="e.g. something calm, or only with paper and pencil"
+            maxLength={300}
+          />
+
+          <div className="modal-actions">
+            <button type="button" onClick={onClose} className="btn-modal-cancel" disabled={loadingAI}>
+              Cancel
+            </button>
+            <button type="submit" className="btn-generate" disabled={loadingAI}>
+              {loadingAI ? "Generating..." : "Generate 🎨"}
+            </button>
+          </div>
+        </form>
+
+        {generatedActivity && (
+          <div className="activity-card card-ia" style={{ marginTop: "20px" }}>
+            <h3 className="card-title">{generatedActivity.title}</h3>
+            <p className="card-desc">{generatedActivity.description}</p>
+            <p className="card-meta">🎨 Materials: {generatedActivity.materials.join(", ")}</p>
+            <p className="card-meta">👶 Age range: {generatedActivity.ageRange} years</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default GenerateActivityModal;

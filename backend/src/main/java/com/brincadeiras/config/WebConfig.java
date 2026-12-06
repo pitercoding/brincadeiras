@@ -13,10 +13,10 @@ public class WebConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**") // Aplica a todos os endpoints
+                registry.addMapping("/**") // Applies to all endpoints
                         .allowedOrigins(
-                                "http://localhost:5173", // Para desenvolvimento local
-                                "https://brincadeiras-one.vercel.app" // Para o frontend em produção
+                                "http://localhost:5173", // Local development
+                                "https://brincadeiras-one.vercel.app" // Production frontend
                         )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*");

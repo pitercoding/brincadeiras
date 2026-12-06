@@ -2,8 +2,8 @@ import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
 import "./index.css";
 
 import Home from "./pages/Home";
-import NovaAtividade from "./pages/NovaAtividade";
-import DetalheAtividade from "./pages/DetalheAtividade";
+import NewActivity from "./pages/NewActivity";
+import ActivityDetail from "./pages/ActivityDetail";
 import Footer from "./components/Footer";
 
 import { ToastContainer } from "react-toastify";
@@ -29,20 +29,20 @@ function AppWrapper() {
               `nav-link ${isActive ? "active" : ""}`
             }
           >
-            Início
+            Home
           </NavLink>
           <NavLink
-            to="/nova"
+            to="/new"
             className={({ isActive }) =>
               `nav-link ${isActive ? "active" : ""}`
             }
           >
-            Cadastrar
+            Add Activity
           </NavLink>
         </nav>
       </header>
 
-      {/* ToastContainer global: qualquer componente pode disparar toasts */}
+      {/* Global ToastContainer: any component can trigger toasts */}
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -61,8 +61,8 @@ function AppWrapper() {
         <div className="content">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/nova" element={<NovaAtividade />} />
-            <Route path="/atividades/:id" element={<DetalheAtividade />} />
+            <Route path="/new" element={<NewActivity />} />
+            <Route path="/activities/:id" element={<ActivityDetail />} />
           </Routes>
         </div>
       </main>

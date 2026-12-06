@@ -14,7 +14,7 @@ function Footer() {
         </div>
 
         <div className="footer-author">
-          Criado por <strong>Piter Gomes</strong> — © 2025
+          Created by <strong>Piter Gomes</strong> — © 2025
         </div>
 
         <div className="footer-links">

@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
-                "Corpo da requisição inválido",
+                "Invalid request body",
                 request.getRequestURI(),
                 LocalDateTime.now()
         );
@@ -51,7 +51,7 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.BAD_GATEWAY.value(),
                 "Bad Gateway",
-                "O serviço de IA está indisponível no momento. Tente novamente em instantes.",
+                "The AI service is currently unavailable. Please try again shortly.",
                 request.getRequestURI(),
                 LocalDateTime.now()
         );
@@ -63,7 +63,7 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
                 .findFirst()
-                .orElse("Erro de validação");
+                .orElse("Validation error");
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Bad Request",
@@ -88,11 +88,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneral(Exception ex, HttpServletRequest request) {
-        log.error("Erro inesperado em {}", request.getRequestURI(), ex);
+        log.error("Unexpected error at {}", request.getRequestURI(), ex);
         ErrorResponse error = new ErrorResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "Internal Server Error",
-                "Erro interno do servidor",
+                "Internal server error",
                 request.getRequestURI(),
                 LocalDateTime.now()
         );

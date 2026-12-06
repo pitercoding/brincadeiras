@@ -31,6 +31,13 @@ public class ActivityController {
         return ResponseEntity.status(201).body(created);
     }
 
+    // ========== CREATE (FROM AN AI-GENERATED ACTIVITY) ==========
+    @PostMapping("/ai")
+    public ResponseEntity<Activity> createAiActivity(@RequestBody @Valid ActivityRequest request) {
+        Activity created = activityService.createAiActivity(request);
+        return ResponseEntity.status(201).body(created);
+    }
+
     // ========== LIST ALL ==========
     @GetMapping
     public List<Activity> getAllActivities() {

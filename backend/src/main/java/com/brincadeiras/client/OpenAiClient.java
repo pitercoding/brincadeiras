@@ -20,6 +20,7 @@ import java.util.List;
 public class OpenAiClient {
 
     private static final String BASE_URL = "https://api.openai.com/v1";
+    private static final int MAX_TOKENS = 600;
 
     private final RestClient restClient;
     private final String apiKey;
@@ -27,7 +28,7 @@ public class OpenAiClient {
 
     @Autowired
     public OpenAiClient(@Value("${openai.api.key:}") String apiKey,
-                        @Value("${openai.model:gpt-3.5-turbo}") String model) {
+                        @Value("${openai.model:gpt-4.1-mini}") String model) {
         this(BASE_URL, apiKey, model);
     }
 
@@ -45,8 +46,11 @@ public class OpenAiClient {
                 .build();
     }
 
-    /** Sends a single user prompt and returns the text of the first answer. */
-    public String generate(String prompt) {
+    /**
+     * Sends a single user prompt in JSON mode and returns the JSON text of the first answer.
+     * The prompt itself must ask for JSON, as required by the OpenAI JSON mode.
+     */
+    public String generateJson(String prompt) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new AiServiceException("OpenAI API key is not configured", null);
         }
@@ -55,7 +59,8 @@ public class OpenAiClient {
             ChatResponse response = restClient.post()
                     .uri("/chat/completions")
                     .header("Authorization", "Bearer " + apiKey)
-                    .body(new ChatRequest(model, List.of(new Message("user", prompt)), 0.8, 350))
+                    .body(new ChatRequest(model, List.of(new Message("user", prompt)), 0.8, MAX_TOKENS,
+                            new ResponseFormat("json_object")))
                     .retrieve()
                     .body(ChatResponse.class);
 
@@ -64,7 +69,11 @@ public class OpenAiClient {
                     || response.choices().get(0).message().content() == null) {
                 throw new AiServiceException("OpenAI returned an empty response", null);
             }
-            return response.choices().get(0).message().content().trim();
+            Choice choice = response.choices().get(0);
+            if ("length".equals(choice.finishReason())) {
+                throw new AiServiceException("OpenAI answer was cut off (token limit reached)", null);
+            }
+            return choice.message().content().trim();
         } catch (AiServiceException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -78,11 +87,14 @@ public class OpenAiClient {
     record ChatRequest(String model,
                        List<Message> messages,
                        double temperature,
-                       @JsonProperty("max_tokens") int maxTokens) {}
+                       @JsonProperty("max_tokens") int maxTokens,
+                       @JsonProperty("response_format") ResponseFormat responseFormat) {}
+
+    record ResponseFormat(String type) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record ChatResponse(List<Choice> choices) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Choice(Message message) {}
+    record Choice(Message message, @JsonProperty("finish_reason") String finishReason) {}
 }

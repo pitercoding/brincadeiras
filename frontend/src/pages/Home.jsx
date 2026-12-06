@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
 import ActivityFilter from "../components/ActivityFilter";
@@ -11,8 +11,8 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
-    api
+  const loadActivities = useCallback(() => {
+    return api
       .get("/activities")
       .then((res) => {
         setActivities(res.data);
@@ -25,6 +25,10 @@ function Home() {
         setLoading(false);
       });
   }, []);
+
+  useEffect(() => {
+    loadActivities();
+  }, [loadActivities]);
 
   const filterActivities = ({ search, ageRange, material }) => {
     const result = activities.filter((a) => {
@@ -82,6 +86,7 @@ function Home() {
       <GenerateActivityModal
         isOpen={showModal}
         onClose={() => setShowModal(false)}
+        onSaved={loadActivities}
       />
 
       <div className="grid-container">

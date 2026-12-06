@@ -1,5 +1,6 @@
 package com.brincadeiras.config;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -21,6 +22,7 @@ public class RateLimiter {
     private final Clock clock;
     private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
 
+    @Autowired
     public RateLimiter(@Value("${app.ai.rate-limit.max-requests:5}") int maxRequests,
                        @Value("${app.ai.rate-limit.window-seconds:600}") long windowSeconds) {
         this(maxRequests, windowSeconds, Clock.systemUTC());

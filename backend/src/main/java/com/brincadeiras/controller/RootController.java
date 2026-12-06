@@ -21,9 +21,9 @@ public class RootController {
                     justify-content:center;
                     align-items:center;
                 ">
-                    <h1 style="color:#28a745; font-size:48px; margin-bottom:20px;">🚀 Backend Ativo!</h1>
-                    <p style="font-size:18px; margin-bottom:30px;">O servidor está funcionando corretamente.</p>
-                    <p style="font-size:18px; margin-bottom:20px;">Acesse o frontend da aplicação:</p>
+                    <h1 style="color:#28a745; font-size:48px; margin-bottom:20px;">🚀 Backend is running!</h1>
+                    <p style="font-size:18px; margin-bottom:30px;">The server is working correctly.</p>
+                    <p style="font-size:18px; margin-bottom:20px;">Open the application frontend:</p>
                     <a href="https://brincadeiras-one.vercel.app/" target="_blank" style="
                         display:inline-block;
                         background-color:#007bff;
@@ -34,7 +34,7 @@ public class RootController {
                         text-decoration:none;
                         transition: background-color 0.3s;
                     " onmouseover="this.style.backgroundColor='#0056b3';" onmouseout="this.style.backgroundColor='#007bff';">
-                        👉 Abrir Frontend
+                        👉 Open Frontend
                     </a>
                 </div>
                 """;

@@ -1,12 +1,15 @@
 import axios from "axios";
 
-/* URL backend: pega do .env da Vercel */
+/* Backend URL: read from the VITE_BACKEND_URL environment variable */
 const api = axios.create({
   baseURL: import.meta.env.VITE_BACKEND_URL,
 });
 
-/* Chave de admin (só na sessão do navegador), enviada em PUT/DELETE. */
+/* Admin key (kept in the browser session only), sent on PUT/DELETE. */
 export const ADMIN_KEY_STORAGE = "adminKey";
+
+/* Age ranges offered by the filters and forms (stored as "min-max"). */
+export const AGE_RANGES = ["0-2", "2-4", "4-6", "6-8", "8-10", "10-14"];
 
 api.interceptors.request.use((config) => {
   const method = (config.method || "get").toLowerCase();
@@ -17,30 +20,15 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-/* Chama o endpoint no Spring Boot para gerar uma atividade com a IA. */
-export const gerarAtividade = async (dados) => {
+/* Asks the backend to generate an activity with AI (the result is not saved). */
+export const generateActivity = async (data) => {
   try {
-    const response = await api.post("/atividades/gerar", dados);
-    const atividade = response.data;
-
-    // Garantir ID temporário caso backend não retorne
-    if (!atividade.id) {
-      atividade.id = atividade.titulo + Date.now();
-    }
-
-    if (!atividade.materiais || atividade.materiais.length === 0) {
-      atividade.materiais = ["Materiais comuns em casa"];
-    }
-
-    if (!atividade.tipo) {
-      atividade.tipo = "IA";
-    }
-
-    return atividade;
+    const response = await api.post("/activities/generate", data);
+    return response.data;
   } catch (error) {
     throw new Error(
       error.response?.data?.message ||
-        `Falha ao gerar atividade com IA: ${error.message}`
+        `Failed to generate activity with AI: ${error.message}`
     );
   }
 };

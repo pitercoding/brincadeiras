@@ -1,118 +1,112 @@
 import { useEffect, useState } from "react";
 import { useLocation, Link } from "react-router-dom";
 import api from "../services/api";
-import FiltroAtividades from "../components/FiltroAtividades";
-import ModalGerarIA from "../components/ModalGerarIA";
+import ActivityFilter from "../components/ActivityFilter";
+import GenerateActivityModal from "../components/GenerateActivityModal";
 import { errorToast, infoToast } from "../utils/toast";
 
 function Home() {
-  const [atividades, setAtividades] = useState([]);
-  const [filtradas, setFiltradas] = useState([]);
+  const [activities, setActivities] = useState([]);
+  const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     api
-      .get("/atividades")
+      .get("/activities")
       .then((res) => {
-        let dados = res.data;
-        if (location.state?.novaAtividade) {
-          dados = [location.state.novaAtividade, ...dados];
+        let data = res.data;
+        if (location.state?.newActivity) {
+          data = [location.state.newActivity, ...data];
         }
-        setAtividades(dados);
-        setFiltradas(dados);
+        setActivities(data);
+        setFiltered(data);
         setLoading(false);
       })
       .catch((err) => {
         console.error(err);
-        errorToast("Não foi possível carregar as atividades 😢");
+        errorToast("Could not load the activities 😢");
         setLoading(false);
       });
   }, [location.state]);
 
-  const filtrarAtividades = ({ busca, faixaEtaria, material }) => {
-    const resultado = atividades.filter((a) => {
-      const tituloMatch = a.titulo.toLowerCase().includes(busca.toLowerCase());
+  const filterActivities = ({ search, ageRange, material }) => {
+    const result = activities.filter((a) => {
+      const titleMatch = a.title.toLowerCase().includes(search.toLowerCase());
       const materialMatch = material
-        ? a.materiais?.some((m) =>
+        ? a.materials?.some((m) =>
             m.toLowerCase().includes(material.toLowerCase())
           )
         : true;
 
-      const faixaMatch = faixaEtaria
+      const ageMatch = ageRange
         ? (() => {
-            if (!a.faixaEtaria) return true;
-            const [min, max] = faixaEtaria.split("-").map(Number);
-            const [faixaMin, faixaMax] = a.faixaEtaria
-              .replace(" anos", "")
+            if (!a.ageRange) return true;
+            const [min, max] = ageRange.split("-").map(Number);
+            const [activityMin, activityMax] = a.ageRange
               .split("-")
               .map(Number);
-            return faixaMax >= min && faixaMin <= max;
+            return activityMax >= min && activityMin <= max;
           })()
         : true;
 
-      return tituloMatch && materialMatch && faixaMatch;
+      return titleMatch && materialMatch && ageMatch;
     });
 
-    setFiltradas(resultado);
+    setFiltered(result);
 
-    if (resultado.length === 0) {
-      infoToast("Nenhuma atividade encontrada com esses filtros.");
+    if (result.length === 0) {
+      infoToast("No activities found with these filters.");
     }
   };
 
-  const limparFiltros = () => {
-    setFiltradas(atividades);
+  const clearFilters = () => {
+    setFiltered(activities);
   };
 
-  if (loading) return <p>Carregando atividades...</p>;
+  if (loading) return <p>Loading activities...</p>;
 
   return (
     <div className="home-container content">
-
-    
       <div className="hero-wrapper">
-        
         <div className="hero-section">
-          <h1 className="hero-title">Brincadeiras Criativas</h1>
+          <h1 className="hero-title">Creative Play Activities</h1>
           <p className="hero-subtitle">
-            Encontre atividades simples e divertidas para estimular a criatividade das crianças.
+            Find simple and fun activities that spark children's creativity.
           </p>
         </div>
 
-        <button onClick={() => setShowModal(true)} className="btn-gerar-ia">
-          ✨ Gerar Brincadeira com IA
+        <button onClick={() => setShowModal(true)} className="btn-generate-ai">
+          ✨ Generate Activity with AI
         </button>
-
       </div>
 
+      <ActivityFilter onFilter={filterActivities} onClear={clearFilters} />
 
-      <FiltroAtividades
-        onFiltrar={filtrarAtividades}
-        onLimpar={limparFiltros}
+      <GenerateActivityModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
       />
 
-      <ModalGerarIA isOpen={showModal} onClose={() => setShowModal(false)} />
-
       <div className="grid-container">
-        {filtradas.length > 0 ? (
-          filtradas.map((a) => (
+        {filtered.length > 0 ? (
+          filtered.map((a) => (
             <Link
-              to={`/atividades/${a.id}`}
-              className="card-atividade"
+              to={`/activities/${a.id}`}
+              className="activity-card"
               key={a.id}
             >
-              <h2 className="card-title">{a.titulo}</h2>
-              <p className="card-desc">{a.descricao}</p>
+              <h2 className="card-title">{a.title}</h2>
+              <p className="card-desc">{a.description}</p>
               <p className="card-meta">
-                🎨 Materiais: {a.materiais.join(", ")}
+                🎨 Materials: {a.materials.join(", ")}
               </p>
-              <p className="card-meta">👶 Faixa etária: {a.faixaEtaria}</p>
+              <p className="card-meta">👶 Age range: {a.ageRange} years</p>
             </Link>
           ))
         ) : (
-          <p>Nenhuma atividade encontrada.</p>
+          <p>No activities found.</p>
         )}
       </div>
     </div>

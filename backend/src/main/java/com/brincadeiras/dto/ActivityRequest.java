@@ -9,22 +9,23 @@ import lombok.Setter;
 
 import java.util.List;
 
+/** Payload used to create and to update an activity. */
 @Getter
 @Setter
-public class CadastrarAtividadeRequest {
+public class ActivityRequest {
 
     @NotBlank
     @Size(min = 3, max = 100)
-    private String titulo;
+    private String title;
 
     @NotBlank
     @Size(min = 10, max = 1000)
-    private String descricao;
+    private String description;
 
     @NotEmpty
-    private List<String> materiais;
+    private List<String> materials;
 
     @NotBlank
-    @Pattern(regexp = "\\d{1,2}-\\d{1,2}(\\s?anos)?", message = "Formato deve ser 'X-Y anos'")
-    private String faixaEtaria;
+    @Pattern(regexp = "\\d{1,2}-\\d{1,2}", message = "Format must be 'X-Y', e.g. '4-6'")
+    private String ageRange;
 }

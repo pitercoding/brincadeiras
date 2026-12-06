@@ -22,8 +22,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         // Changing or removing activities requires the admin key
-                        .requestMatchers(HttpMethod.PUT, "/atividades/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/atividades/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/activities/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/activities/**").hasRole("ADMIN")
                         // Everything else (reads, creating, AI generation, health) is public
                         .anyRequest().permitAll()
                 )

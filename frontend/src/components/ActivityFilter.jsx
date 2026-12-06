@@ -35,15 +35,22 @@ function ActivityFilter({ onFilter, onClear }) {
       <button
         className="hamburger-btn"
         onClick={() => setMenuOpen(!menuOpen)}
+        aria-expanded={menuOpen}
+        aria-controls="activity-filters"
       >
         ☰ Filters
       </button>
 
       {/* Filters container */}
-      <div className={`filter-container ${menuOpen ? "show" : ""}`}>
+      <div
+        id="activity-filters"
+        role="search"
+        className={`filter-container ${menuOpen ? "show" : ""}`}
+      >
         <select
           value={ageRange}
           onChange={(e) => setAgeRange(e.target.value)}
+          aria-label="Age range"
           className="filter-select"
         >
           <option value="">All ages</option>
@@ -57,6 +64,7 @@ function ActivityFilter({ onFilter, onClear }) {
         <input
           type="text"
           placeholder="Filter by title..."
+          aria-label="Filter by title"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -66,6 +74,7 @@ function ActivityFilter({ onFilter, onClear }) {
         <input
           type="text"
           placeholder="Filter by material..."
+          aria-label="Filter by material"
           value={material}
           onChange={(e) => setMaterial(e.target.value)}
           onKeyDown={handleKeyDown}

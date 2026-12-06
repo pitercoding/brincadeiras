@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Home from "./Home";
@@ -116,13 +116,51 @@ describe("Home", () => {
     expect(screen.getByText("Sock puppets")).toBeInTheDocument();
   });
 
-  it("shows an error when the API call fails", async () => {
-    api.get.mockRejectedValue(new Error("Network Error"));
+  it("shows an error with a retry button when the API call fails", async () => {
+    api.get.mockRejectedValueOnce(new Error("Network Error"));
     vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const user = renderHome();
+
+    expect(await screen.findByText(/Could not load the activities/)).toBeInTheDocument();
+    expect(errorToast).toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Paper boats")).toBeInTheDocument();
+    expect(screen.queryByText(/Could not load the activities/)).not.toBeInTheDocument();
+    expect(api.get).toHaveBeenCalledTimes(2);
+  });
+
+  it("invites the user to add an activity when there are none yet", async () => {
+    api.get.mockResolvedValue({ data: [] });
 
     renderHome();
 
-    expect(await screen.findByText("No activities found.")).toBeInTheDocument();
-    expect(errorToast).toHaveBeenCalled();
+    expect(await screen.findByText(/No activities yet/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Add an activity" })).toHaveAttribute("href", "/new");
+  });
+
+  it("explains that the server may be waking up when loading takes long", async () => {
+    vi.useFakeTimers();
+    try {
+      api.get.mockReturnValue(new Promise(() => {})); // never answers
+      render(
+        <MemoryRouter>
+          <Home />
+        </MemoryRouter>
+      );
+
+      expect(screen.getByText("Loading activities...")).toBeInTheDocument();
+      expect(screen.queryByText(/waking up/)).not.toBeInTheDocument();
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(4000);
+      });
+
+      expect(screen.getByText(/waking up/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

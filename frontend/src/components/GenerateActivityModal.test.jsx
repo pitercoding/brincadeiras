@@ -45,6 +45,29 @@ describe("GenerateActivityModal", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("is a labelled dialog that closes with Escape", async () => {
+    const { onClose, user } = setup();
+
+    expect(screen.getByRole("dialog", { name: /Generate Activity with AI/ })).toBeInTheDocument();
+    expect(screen.getByLabelText("Age range:")).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("cannot be closed with Escape while an activity is being generated", async () => {
+    generateActivity.mockReturnValue(new Promise(() => {})); // never answers
+    const { onClose, user } = setup();
+    await user.selectOptions(screen.getByRole("combobox"), "4-6");
+    await generate(user);
+
+    expect(screen.getByText(/Generating your activity/)).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("requires an age range before calling the API", async () => {
     const { user } = setup();
 

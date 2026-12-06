@@ -70,12 +70,14 @@ function NewActivity() {
       <form onSubmit={handleSubmit}>
         <input
           placeholder="Title"
+          aria-label="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
 
         <textarea
           placeholder="Description"
+          aria-label="Description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={4}
@@ -83,12 +85,17 @@ function NewActivity() {
 
         <input
           placeholder="Materials (comma separated)"
+          aria-label="Materials (comma separated)"
           value={materials}
           onChange={(e) => setMaterials(e.target.value)}
         />
 
         {/* AGE RANGE SELECT */}
-        <select value={ageRange} onChange={(e) => setAgeRange(e.target.value)}>
+        <select
+          value={ageRange}
+          onChange={(e) => setAgeRange(e.target.value)}
+          aria-label="Age range"
+        >
           <option value="">Select the age range</option>
           {AGE_RANGES.map((range) => (
             <option key={range} value={range}>

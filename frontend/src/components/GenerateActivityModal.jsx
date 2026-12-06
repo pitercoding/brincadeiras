@@ -1,6 +1,7 @@
 import { useState } from "react";
 import api, { generateActivity, AGE_RANGES } from "../services/api";
 import { errorToast, successToast } from "../utils/toast";
+import Modal from "./Modal";
 
 function GenerateActivityModal({ isOpen, onClose, onSaved }) {
   const [ageRange, setAgeRange] = useState("");
@@ -60,44 +61,55 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
   };
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-content">
-        <h2>✨ Generate Activity with AI</h2>
+    <Modal
+      titleId="generate-modal-title"
+      className="modal-content"
+      onClose={loadingAI ? undefined : onClose}
+    >
+      <h2 id="generate-modal-title">✨ Generate Activity with AI</h2>
 
-        {error && (
-          <div className="modal-error-message">
-            <p>{error}</p>
-          </div>
-        )}
+      {error && (
+        <div className="modal-error-message" role="alert">
+          <p>{error}</p>
+        </div>
+      )}
 
-        <form onSubmit={handleSubmit}>
-          <label>Age range:</label>
-          <select value={ageRange} onChange={(e) => setAgeRange(e.target.value)}>
-            <option value="">Select...</option>
-            {AGE_RANGES.map((range) => (
-              <option key={range} value={range}>
-                {range} years
-              </option>
-            ))}
-          </select>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="generate-age-range">Age range:</label>
+        <select
+          id="generate-age-range"
+          value={ageRange}
+          onChange={(e) => setAgeRange(e.target.value)}
+        >
+          <option value="">Select...</option>
+          {AGE_RANGES.map((range) => (
+            <option key={range} value={range}>
+              {range} years
+            </option>
+          ))}
+        </select>
 
-          <label>Any extra suggestion (optional):</label>
-          <textarea
-            value={userDescription}
-            onChange={(e) => setUserDescription(e.target.value)}
-            placeholder="e.g. something calm, or only with paper and pencil"
-            maxLength={300}
-          />
+        <label htmlFor="generate-suggestion">Any extra suggestion (optional):</label>
+        <textarea
+          id="generate-suggestion"
+          value={userDescription}
+          onChange={(e) => setUserDescription(e.target.value)}
+          placeholder="e.g. something calm, or only with paper and pencil"
+          maxLength={300}
+        />
 
-          <div className="modal-actions">
-            <button type="button" onClick={onClose} className="btn-modal-cancel" disabled={loadingAI}>
-              Cancel
-            </button>
-            <button type="submit" className="btn-generate" disabled={loadingAI}>
-              {loadingAI ? "Generating..." : "Generate 🎨"}
-            </button>
-          </div>
-        </form>
+        <div className="modal-actions">
+          <button type="button" onClick={onClose} className="btn-modal-cancel" disabled={loadingAI}>
+            Cancel
+          </button>
+          <button type="submit" className="btn-generate" disabled={loadingAI}>
+            {loadingAI ? "Generating..." : "Generate 🎨"}
+          </button>
+        </div>
+      </form>
+
+      <div aria-live="polite">
+        {loadingAI && <p className="status-message">Generating your activity, this can take a few seconds...</p>}
 
         {generatedActivity && (
           <div className="activity-card card-ia" style={{ marginTop: "20px" }}>
@@ -116,7 +128,7 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }
 

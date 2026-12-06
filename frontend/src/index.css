@@ -921,3 +921,35 @@ body {
     padding: 1rem;
   }
 }
+
+/* Loading, empty and error messages */
+.status-message {
+  max-width: 560px;
+  margin: 2rem auto;
+  padding: 1.25rem 1.5rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.status-message p + p,
+.status-message p + button,
+.status-message button + a {
+  margin-top: 0.75rem;
+}
+
+.status-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  margin-left: 0.5rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Visible keyboard focus (mouse clicks do not show it) */
+.app-container :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}

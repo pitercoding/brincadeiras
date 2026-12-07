@@ -935,3 +935,53 @@ body {
 [role="dialog"]:focus {
   outline: none;
 }
+
+/* Long words and titles must wrap instead of overflowing their cards */
+.hero-title,
+.card-title,
+.card-desc,
+.detail-title,
+.detail-description,
+.material-tag,
+.status-message {
+  overflow-wrap: anywhere;
+}
+
+.material-tag {
+  max-width: 100%;
+}
+
+/* Touch screens: comfortable tap targets (44px) */
+@media (max-width: 960px), (pointer: coarse) {
+  .menu-toggle,
+  .chip,
+  .btn,
+  .nav-link,
+  .filter-input {
+    min-height: 44px;
+  }
+
+  .icon-link,
+  .footer-links a {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Very narrow phones: keep the logo and the menu button on one line */
+@media (max-width: 400px) {
+  .header {
+    padding-left: 0.85rem;
+    gap: 0.5rem;
+  }
+
+  .header-logo {
+    gap: 0.4rem;
+    font-size: 1.2rem;
+  }
+
+  .logo-img {
+    width: 28px;
+    height: 28px;
+  }
+}

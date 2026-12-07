@@ -1,0 +1,45 @@
+# Runs the whole stack locally: MongoDB + backend + frontend.
+#   cp .env.example .env   (then edit it)
+#   docker compose up --build
+name: brincadeiras
+
+services:
+  mongo:
+    image: brincadeiras-mongo
+    build: ./mongo
+    volumes:
+      - brincadeiras-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: brincadeiras-backend
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_MONGO_URI: mongodb://mongo:27017
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    image: brincadeiras-frontend
+    build:
+      context: ./frontend
+      args:
+        # Address the browser uses to reach the backend (published on the host)
+        VITE_BACKEND_URL: http://localhost:8080
+    # Port 5173 is the origin the backend CORS configuration allows
+    ports:
+      - "5173:8080"
+    depends_on:
+      - backend
+
+volumes:
+  brincadeiras-mongo-data:

@@ -7,8 +7,10 @@ import ActivityFilter from "../components/ActivityFilter";
 import LoadingMessage from "../components/LoadingMessage";
 import { errorToast } from "../utils/toast";
 import usePageMeta from "../hooks/usePageMeta";
+import { NO_FILTERS } from "../utils/filters";
 
-const NO_FILTERS = { search: "", ageRange: "" };
+// Activities revealed at first and by each "Show more" click
+const PAGE_SIZE = 12;
 
 // An activity matches an age filter when their ranges overlap
 function matchesAge(activity, ageRange) {
@@ -36,6 +38,7 @@ function Home({ refreshKey = 0, onGenerate = () => {} }) {
 
   const [activities, setActivities] = useState([]);
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -60,10 +63,19 @@ function Home({ refreshKey = 0, onGenerate = () => {} }) {
   const filtered = useMemo(
     () =>
       activities.filter(
-        (a) => matchesSearch(a, filters.search) && matchesAge(a, filters.ageRange)
+        (a) =>
+          matchesSearch(a, filters.search) &&
+          matchesAge(a, filters.ageRange) &&
+          (!filters.aiOnly || a.type === "AI")
       ),
     [activities, filters]
   );
+
+  // A new filter starts again from the first page
+  const handleFilterChange = (next) => {
+    setFilters(next);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   const renderList = () => {
     if (loading) return <LoadingMessage label="Loading activities..." />;
@@ -96,16 +108,30 @@ function Home({ refreshKey = 0, onGenerate = () => {} }) {
       );
     }
 
+    const visible = filtered.slice(0, visibleCount);
+    const remaining = filtered.length - visible.length;
+
     return (
       <>
         <p className="results-count" aria-live="polite">
-          Showing {filtered.length} of {activities.length} activities
+          Showing {visible.length} of {filtered.length} activities
         </p>
         <div className="grid-container">
-          {filtered.map((a) => (
+          {visible.map((a) => (
             <ActivityCard key={a.id} activity={a} />
           ))}
         </div>
+        {remaining > 0 && (
+          <div className="show-more">
+            <button
+              type="button"
+              className="btn btn-soft btn-large"
+              onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+            >
+              Show more ({remaining} left)
+            </button>
+          </div>
+        )}
       </>
     );
   };
@@ -128,7 +154,7 @@ function Home({ refreshKey = 0, onGenerate = () => {} }) {
         </div>
       </section>
 
-      <ActivityFilter filters={filters} onChange={setFilters} />
+      <ActivityFilter filters={filters} onChange={handleFilterChange} />
 
       {renderList()}
     </div>

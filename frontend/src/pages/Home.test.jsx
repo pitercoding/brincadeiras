@@ -96,7 +96,7 @@ describe("Home", () => {
 
     expect(screen.queryByText("Paper boats")).not.toBeInTheDocument();
     expect(screen.getByText("Sock puppets")).toBeInTheDocument();
-    expect(screen.getByText("Showing 1 of 2 activities")).toBeInTheDocument();
+    expect(screen.getByText("Showing 1 of 1 activities")).toBeInTheDocument();
   });
 
   it("finds activities by material", async () => {
@@ -131,6 +131,63 @@ describe("Home", () => {
 
     expect(screen.getByText("Paper boats")).toBeInTheDocument();
     expect(screen.getByText("Sock puppets")).toBeInTheDocument();
+  });
+
+  it("shows only AI generated activities with the AI chip", async () => {
+    api.get.mockResolvedValue({ data: [boats, { ...puppets, type: "AI" }] });
+    const user = renderHome();
+    await screen.findByText("Paper boats");
+
+    await user.click(screen.getByRole("button", { name: "AI generated" }));
+
+    expect(screen.queryByText("Paper boats")).not.toBeInTheDocument();
+    expect(screen.getByText("Sock puppets")).toBeInTheDocument();
+    expect(screen.getByText("Showing 1 of 1 activities")).toBeInTheDocument();
+  });
+
+  it("badges AI generated cards only", async () => {
+    api.get.mockResolvedValue({ data: [boats, { ...puppets, type: "AI" }] });
+    renderHome();
+    await screen.findByText("Paper boats");
+
+    expect(screen.getAllByText("AI", { selector: ".ai-badge" })).toHaveLength(1);
+  });
+
+  it("reveals the activities in pages with Show more", async () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      ...boats,
+      id: String(i),
+      title: `Game ${i}`,
+    }));
+    api.get.mockResolvedValue({ data: many });
+    const user = renderHome();
+    await screen.findByText("Game 0");
+
+    expect(screen.getByText("Game 11")).toBeInTheDocument();
+    expect(screen.queryByText("Game 12")).not.toBeInTheDocument();
+    expect(screen.getByText("Showing 12 of 30 activities")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show more (18 left)" }));
+    await user.click(screen.getByRole("button", { name: "Show more (6 left)" }));
+
+    expect(screen.getByText("Showing 30 of 30 activities")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Show more/ })).not.toBeInTheDocument();
+  });
+
+  it("goes back to the first page when a filter changes", async () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      ...boats,
+      id: String(i),
+      title: `Game ${i}`,
+    }));
+    api.get.mockResolvedValue({ data: many });
+    const user = renderHome();
+    await screen.findByText("Game 0");
+    await user.click(screen.getByRole("button", { name: /Show more/ }));
+
+    await user.type(screen.getByRole("searchbox"), "Game");
+
+    expect(screen.getByText("Showing 12 of 30 activities")).toBeInTheDocument();
   });
 
   it("opens the AI dialog from the hero button", async () => {

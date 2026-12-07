@@ -8,8 +8,8 @@ import com.brincadeiras.model.Activity;
 import com.brincadeiras.repository.ActivityRepository;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -127,7 +127,7 @@ public class ActivityService {
         GeneratedActivity generated;
         try {
             generated = objectMapper.readValue(json, GeneratedActivity.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("AI answer is not valid JSON: {}", e.getOriginalMessage());
             throw new AiServiceException("AI returned an invalid answer", e);
         }

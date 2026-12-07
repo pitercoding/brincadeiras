@@ -6,7 +6,7 @@ import com.brincadeiras.dto.GenerateActivityRequest;
 import com.brincadeiras.exception.AiServiceException;
 import com.brincadeiras.model.Activity;
 import com.brincadeiras.repository.ActivityRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

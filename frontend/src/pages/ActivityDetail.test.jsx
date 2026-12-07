@@ -58,7 +58,7 @@ describe("ActivityDetail", () => {
     expect(api.get).toHaveBeenCalledWith("/activities/1");
     expect(screen.getByText("paper")).toBeInTheDocument();
     expect(screen.getByText("water")).toBeInTheDocument();
-    expect(screen.getByText(/Age range: 4-6 years/)).toBeInTheDocument();
+    expect(screen.getByText("Ages 4-6")).toBeInTheDocument();
   });
 
   it("shows a not found message when the activity cannot be loaded", async () => {

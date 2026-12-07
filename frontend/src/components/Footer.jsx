@@ -7,14 +7,14 @@ function Footer() {
         <div className="footer-project">
           <img
             src="/gis-de-cera.png"
-            alt="Logo Brincadeiras"
+            alt=""
             className="footer-logo"
           />
           <span className="project-name">Brincadeiras</span>
         </div>
 
         <div className="footer-author">
-          Created by <strong>Piter Gomes</strong> — © 2025
+          Created by <strong>Piter Gomes</strong> — © {new Date().getFullYear()}
         </div>
 
         <div className="footer-links">

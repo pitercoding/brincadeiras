@@ -15,19 +15,19 @@ function NewActivity() {
   // Validation
   const validateFields = () => {
     if (!title.trim()) {
-      toast.error("Please enter a title 📝");
+      toast.error("Please enter a title");
       return false;
     }
     if (!description.trim()) {
-      toast.error("The description cannot be empty 💡");
+      toast.error("The description cannot be empty");
       return false;
     }
     if (!materials.trim()) {
-      toast.error("Add at least one material 🎨");
+      toast.error("Add at least one material");
       return false;
     }
     if (!ageRange.trim()) {
-      toast.error("Select an age range 🧒");
+      toast.error("Select an age range");
       return false;
     }
     return true;
@@ -66,35 +66,39 @@ function NewActivity() {
   return (
     <div className="form-container">
       <h1>New Activity</h1>
+      <p className="form-intro">Share a play idea. Everyone can see it once it is saved.</p>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="new-title">Title</label>
         <input
+          id="new-title"
           placeholder="Title"
-          aria-label="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
 
+        <label htmlFor="new-description">Description</label>
         <textarea
+          id="new-description"
           placeholder="Description"
-          aria-label="Description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={4}
         />
 
+        <label htmlFor="new-materials">Materials</label>
         <input
+          id="new-materials"
           placeholder="Materials (comma separated)"
-          aria-label="Materials (comma separated)"
           value={materials}
           onChange={(e) => setMaterials(e.target.value)}
         />
 
-        {/* AGE RANGE SELECT */}
+        <label htmlFor="new-age-range">Age range</label>
         <select
+          id="new-age-range"
           value={ageRange}
           onChange={(e) => setAgeRange(e.target.value)}
-          aria-label="Age range"
         >
           <option value="">Select the age range</option>
           {AGE_RANGES.map((range) => (
@@ -104,7 +108,7 @@ function NewActivity() {
           ))}
         </select>
 
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="btn btn-primary btn-large" disabled={loading}>
           {loading ? "Saving..." : "Create Activity"}
         </button>
       </form>

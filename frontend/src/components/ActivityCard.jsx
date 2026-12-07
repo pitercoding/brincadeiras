@@ -1,18 +1,16 @@
 import { Link } from "react-router-dom";
 import { ageClass } from "../utils/age";
 
-const MAX_VISIBLE_MATERIALS = 3;
+const DEFAULT_MAX_MATERIALS = 3;
 
-function ActivityCard({ activity }) {
+/** Badge, title, description and material tags shared by the list card and the AI preview. */
+export function ActivityCardBody({ activity, maxMaterials = DEFAULT_MAX_MATERIALS }) {
   const materials = activity.materials ?? [];
-  const visible = materials.slice(0, MAX_VISIBLE_MATERIALS);
+  const visible = materials.slice(0, maxMaterials);
   const hidden = materials.length - visible.length;
 
   return (
-    <Link
-      to={`/activities/${activity.id}`}
-      className={`activity-card ${ageClass(activity.ageRange)}`}
-    >
+    <>
       <span className="age-badge">Ages {activity.ageRange}</span>
       <h2 className="card-title">{activity.title}</h2>
       <p className="card-desc">{activity.description}</p>
@@ -25,6 +23,17 @@ function ActivityCard({ activity }) {
         ))}
         {hidden > 0 && <li className="material-tag more">+{hidden} more</li>}
       </ul>
+    </>
+  );
+}
+
+function ActivityCard({ activity }) {
+  return (
+    <Link
+      to={`/activities/${activity.id}`}
+      className={`activity-card ${ageClass(activity.ageRange)}`}
+    >
+      <ActivityCardBody activity={activity} />
     </Link>
   );
 }

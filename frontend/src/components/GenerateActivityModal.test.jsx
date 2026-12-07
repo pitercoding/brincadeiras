@@ -49,7 +49,7 @@ describe("GenerateActivityModal", () => {
     const { onClose, user } = setup();
 
     expect(screen.getByRole("dialog", { name: /Generate Activity with AI/ })).toBeInTheDocument();
-    expect(screen.getByLabelText("Age range:")).toBeInTheDocument();
+    expect(screen.getByLabelText("Age range")).toBeInTheDocument();
 
     await user.keyboard("{Escape}");
 
@@ -87,7 +87,9 @@ describe("GenerateActivityModal", () => {
 
     expect(generateActivity).toHaveBeenCalledWith({ ageRange: "4-6", userDescription: "only paper" });
     expect(await screen.findByText("Sock puppets")).toBeInTheDocument();
-    expect(screen.getByText("🎨 Materials: old socks, buttons")).toBeInTheDocument();
+    expect(screen.getByText("old socks")).toBeInTheDocument();
+    expect(screen.getByText("buttons")).toBeInTheDocument();
+    expect(screen.getByText("Ages 4-6")).toBeInTheDocument();
   });
 
   it("shows the error message when generation fails", async () => {
@@ -119,7 +121,7 @@ describe("GenerateActivityModal", () => {
     });
     expect(successToast).toHaveBeenCalled();
     expect(onSaved).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Saved ✓" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Saved" })).toBeDisabled();
   });
 
   it("lets the user retry when saving fails", async () => {

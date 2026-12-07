@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { FaWandMagicSparkles } from "react-icons/fa6";
 import api from "../services/api";
 import ActivityCard from "../components/ActivityCard";
 import ActivityFilter from "../components/ActivityFilter";
@@ -44,7 +45,7 @@ function Home({ refreshKey = 0, onGenerate = () => {} }) {
       .catch((err) => {
         console.error(err);
         setLoadFailed(true);
-        errorToast("Could not load the activities 😢");
+        errorToast("Could not load the activities");
       })
       .finally(() => setLoading(false));
   }, []);
@@ -116,7 +117,7 @@ function Home({ refreshKey = 0, onGenerate = () => {} }) {
         </p>
         <div className="hero-actions">
           <button type="button" className="btn btn-primary btn-large" onClick={onGenerate}>
-            ✨ Generate an activity with AI
+            <FaWandMagicSparkles aria-hidden="true" /> Generate an activity with AI
           </button>
           <Link to="/new" className="btn btn-soft btn-large">
             Add your own

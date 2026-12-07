@@ -11,7 +11,10 @@ export function ActivityCardBody({ activity, maxMaterials = DEFAULT_MAX_MATERIAL
 
   return (
     <>
-      <span className="age-badge">Ages {activity.ageRange}</span>
+      <div className="badge-row">
+        <span className="age-badge">Ages {activity.ageRange}</span>
+        {activity.type === "AI" && <span className="ai-badge">AI</span>}
+      </div>
       <h2 className="card-title">{activity.title}</h2>
       <p className="card-desc">{activity.description}</p>
 

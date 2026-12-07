@@ -500,6 +500,18 @@ body {
   background: var(--age);
 }
 
+.chip-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #eee8ff;
+}
+
+.chip-ai:hover,
+.chip-ai.selected {
+  background: var(--lavender);
+}
+
 .results-count {
   max-width: 1200px;
   margin: 0 auto;
@@ -548,6 +560,29 @@ body {
   color: var(--ink);
   font-size: 0.8rem;
   font-weight: 800;
+}
+
+.badge-row {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ai-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.show-more {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
 }
 
 .activity-card .card-title {

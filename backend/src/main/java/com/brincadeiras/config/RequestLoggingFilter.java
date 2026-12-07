@@ -24,13 +24,13 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
         String uri = request.getRequestURI();
         String ip = request.getRemoteAddr();
 
-        log.info("➡️ [{}] Request received: {} (IP: {})", method, uri, ip);
+        log.info("[{}] Request received: {} (IP: {})", method, uri, ip);
 
         filterChain.doFilter(request, response);
 
         long duration = System.currentTimeMillis() - startTime;
         int status = response.getStatus();
-        log.info("⬅️ [{}] Response sent: {} (Status: {}, Time: {} ms)",
+        log.info("[{}] Response sent: {} (Status: {}, Time: {} ms)",
                 method, uri, status, duration);
     }
 }

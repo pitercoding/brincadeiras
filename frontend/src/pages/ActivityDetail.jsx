@@ -4,6 +4,8 @@ import api, { ADMIN_KEY_STORAGE, AGE_RANGES } from "../services/api";
 import { errorToast, successToast } from "../utils/toast";
 import LoadingMessage from "../components/LoadingMessage";
 import Modal from "../components/Modal";
+import { FaArrowLeft, FaPen, FaTrash, FaFloppyDisk } from "react-icons/fa6";
+import { ageClass } from "../utils/age";
 
 function ActivityDetail() {
   const { id } = useParams();
@@ -26,7 +28,7 @@ function ActivityDetail() {
   const handleWriteError = (err, fallbackMsg) => {
     console.error(err);
     if (err.response?.status === 401) {
-      errorToast("Admin key missing or invalid 🔑");
+      errorToast("Admin key missing or invalid");
     } else {
       errorToast(fallbackMsg);
     }
@@ -44,7 +46,7 @@ function ActivityDetail() {
       .catch((err) => {
         console.error("Error fetching activity:", err);
         setLoadError(err.response?.status === 404 ? "not-found" : "failed");
-        errorToast("Could not load the activity 😢");
+        errorToast("Could not load the activity");
       })
       .finally(() => setLoading(false));
   }, [id]);
@@ -61,17 +63,17 @@ function ActivityDetail() {
   const saveEdit = async () => {
     // Required fields validation
     if (!form.title?.trim()) {
-      errorToast("The title cannot be empty 📝");
+      errorToast("The title cannot be empty");
       return;
     }
 
     if (!form.description?.trim()) {
-      errorToast("The description is required 💡");
+      errorToast("The description is required");
       return;
     }
 
     if (!form.ageRange?.trim()) {
-      errorToast("Select the age range 🧒");
+      errorToast("Select the age range");
       return;
     }
 
@@ -80,7 +82,7 @@ function ActivityDetail() {
       form.materials.length === 0 ||
       !form.materials[0].trim()
     ) {
-      errorToast("Add at least one material 🎨");
+      errorToast("Add at least one material");
       return;
     }
 
@@ -88,9 +90,9 @@ function ActivityDetail() {
       const res = await api.put(`/activities/${id}`, form);
       setActivity(res.data);
       setEditing(false);
-      successToast("Activity updated successfully! 🎉");
+      successToast("Activity updated successfully!");
     } catch (err) {
-      handleWriteError(err, "Error updating the activity 😢");
+      handleWriteError(err, "Error updating the activity");
     }
   };
 
@@ -100,7 +102,7 @@ function ActivityDetail() {
       successToast("Activity deleted successfully!");
       navigate("/");
     } catch (err) {
-      handleWriteError(err, "Error deleting the activity 😢");
+      handleWriteError(err, "Error deleting the activity");
     } finally {
       setShowConfirm(false);
     }
@@ -133,104 +135,108 @@ function ActivityDetail() {
 
   return (
     <div className="detail-container">
-      <div className="detail-card">
+      <div className={`detail-card ${ageClass(activity.ageRange)}`}>
         {editing ? (
           <>
-            <input
-              type="text"
-              name="title"
-              value={form.title}
-              onChange={handleChange}
-              placeholder="Title"
-              aria-label="Title"
-              className="form-input"
-            />
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              placeholder="Description"
-              aria-label="Description"
-              className="form-textarea"
-            />
-            <input
-              type="text"
-              name="materials"
-              value={form.materials.join(", ")}
-              onChange={(e) =>
-                setForm({ ...form, materials: e.target.value.split(",") })
-              }
-              placeholder="Materials (comma separated)"
-              aria-label="Materials (comma separated)"
-              className="form-input"
-            />
-            <select
-              name="ageRange"
-              value={form.ageRange}
-              onChange={handleChange}
-              aria-label="Age range"
-              className="form-input"
-            >
-              {ageOptions.map((range) => (
-                <option key={range} value={range}>
-                  {range} years
-                </option>
-              ))}
-            </select>
-            <input
-              type="password"
-              value={adminKey}
-              onChange={handleAdminKeyChange}
-              placeholder="Admin key"
-              aria-label="Admin key"
-              autoComplete="off"
-              className="form-input"
-            />
+            <h2 className="detail-title">Edit activity</h2>
+
+            <div className="form-stack">
+              <label htmlFor="edit-title">Title</label>
+              <input
+                id="edit-title"
+                type="text"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="Title"
+              />
+
+              <label htmlFor="edit-description">Description</label>
+              <textarea
+                id="edit-description"
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Description"
+              />
+
+              <label htmlFor="edit-materials">Materials</label>
+              <input
+                id="edit-materials"
+                type="text"
+                name="materials"
+                value={form.materials.join(", ")}
+                onChange={(e) =>
+                  setForm({ ...form, materials: e.target.value.split(",") })
+                }
+                placeholder="Materials (comma separated)"
+              />
+
+              <label htmlFor="edit-age-range">Age range</label>
+              <select
+                id="edit-age-range"
+                name="ageRange"
+                value={form.ageRange}
+                onChange={handleChange}
+              >
+                {ageOptions.map((range) => (
+                  <option key={range} value={range}>
+                    {range} years
+                  </option>
+                ))}
+              </select>
+
+              <label htmlFor="edit-admin-key">Admin key</label>
+              <input
+                id="edit-admin-key"
+                type="password"
+                value={adminKey}
+                onChange={handleAdminKeyChange}
+                placeholder="Admin key"
+                autoComplete="off"
+              />
+            </div>
 
             <div className="detail-actions">
-              <button className="btn-back" onClick={() => setEditing(false)}>
+              <button type="button" className="btn btn-soft" onClick={() => setEditing(false)}>
                 Cancel
               </button>
-              <button className="btn-edit" onClick={saveEdit}>
-                💾 Save
+              <button type="button" className="btn btn-primary" onClick={saveEdit}>
+                <FaFloppyDisk aria-hidden="true" /> Save
               </button>
             </div>
           </>
         ) : (
           <>
+            {activity.ageRange && <span className="age-badge">Ages {activity.ageRange}</span>}
             <h2 className="detail-title">{activity.title}</h2>
             <p className="detail-description">{activity.description}</p>
 
             {activity.materials?.length > 0 && (
               <div className="detail-materials">
-                <h4>🧺 Required materials:</h4>
-                <ul>
+                <h3 className="detail-section-title">What you need</h3>
+                <ul className="material-tags large">
                   {activity.materials.map((m, i) => (
-                    <li key={i}>{m}</li>
+                    <li key={i} className="material-tag">
+                      {m}
+                    </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            {activity.ageRange && (
-              <p className="detail-age-range">
-                👶 Age range: {activity.ageRange} years
-              </p>
-            )}
-
             <div className="detail-actions">
-              <button className="btn-back" onClick={() => navigate(-1)}>
-                ⬅️ Back
+              <button type="button" className="btn btn-soft" onClick={() => navigate(-1)}>
+                <FaArrowLeft aria-hidden="true" /> Back
               </button>
-              <button className="btn-edit" onClick={() => setEditing(true)}>
-                ✏️ Edit
-              </button>
-              <button
-                className="btn-delete"
-                onClick={() => setShowConfirm(true)}
-              >
-                🗑️ Delete
-              </button>
+              <div className="detail-actions-main">
+                <button type="button" className="btn btn-soft" onClick={() => setEditing(true)}>
+                  <FaPen aria-hidden="true" /> Edit
+                </button>
+                <button type="button" className="btn btn-danger" onClick={() => setShowConfirm(true)}>
+                  <FaTrash aria-hidden="true" /> Delete
+                </button>
+              </div>
             </div>
           </>
         )}
@@ -251,16 +257,12 @@ function ActivityDetail() {
             placeholder="Admin key"
             aria-label="Admin key"
             autoComplete="off"
-            className="form-input"
           />
           <div className="modal-actions">
-            <button className="btn-confirm" onClick={deleteActivity}>
+            <button type="button" className="btn btn-danger" onClick={deleteActivity}>
               Yes, delete
             </button>
-            <button
-              className="btn-cancel"
-              onClick={() => setShowConfirm(false)}
-            >
+            <button type="button" className="btn btn-soft" onClick={() => setShowConfirm(false)}>
               Cancel
             </button>
           </div>

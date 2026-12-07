@@ -2,6 +2,8 @@ import { useState } from "react";
 import api, { generateActivity, AGE_RANGES } from "../services/api";
 import { errorToast, successToast } from "../utils/toast";
 import Modal from "./Modal";
+import { ActivityCardBody } from "./ActivityCard";
+import { ageClass } from "../utils/age";
 
 function GenerateActivityModal({ isOpen, onClose, onSaved }) {
   const [ageRange, setAgeRange] = useState("");
@@ -28,7 +30,7 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
       if (onSaved) onSaved();
     } catch (err) {
       console.error(err);
-      errorToast(err.response?.data?.message || "Could not save the activity 😢");
+      errorToast(err.response?.data?.message || "Could not save the activity");
     } finally {
       setSaving(false);
     }
@@ -41,7 +43,7 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
     setSaved(false);
 
     if (!ageRange) {
-      setError("⚠️ Select an age range to continue!");
+      setError("Select an age range to continue.");
       return;
     }
 
@@ -54,7 +56,7 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
       setGeneratedActivity(activity);
     } catch (err) {
       console.error(err);
-      setError(err.message || "Failed to generate activity with AI 😢");
+      setError(err.message || "Failed to generate activity with AI");
     } finally {
       setLoadingAI(false);
     }
@@ -66,7 +68,7 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
       className="modal-content"
       onClose={loadingAI ? undefined : onClose}
     >
-      <h2 id="generate-modal-title">✨ Generate Activity with AI</h2>
+      <h2 id="generate-modal-title">Generate Activity with AI</h2>
 
       {error && (
         <div className="modal-error-message" role="alert">
@@ -75,7 +77,7 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
       )}
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="generate-age-range">Age range:</label>
+        <label htmlFor="generate-age-range">Age range</label>
         <select
           id="generate-age-range"
           value={ageRange}
@@ -89,7 +91,7 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
           ))}
         </select>
 
-        <label htmlFor="generate-suggestion">Any extra suggestion (optional):</label>
+        <label htmlFor="generate-suggestion">Any extra suggestion (optional)</label>
         <textarea
           id="generate-suggestion"
           value={userDescription}
@@ -99,11 +101,11 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
         />
 
         <div className="modal-actions">
-          <button type="button" onClick={onClose} className="btn-modal-cancel" disabled={loadingAI}>
+          <button type="button" onClick={onClose} className="btn btn-soft" disabled={loadingAI}>
             Cancel
           </button>
-          <button type="submit" className="btn-generate" disabled={loadingAI}>
-            {loadingAI ? "Generating..." : "Generate 🎨"}
+          <button type="submit" className="btn btn-primary" disabled={loadingAI}>
+            {loadingAI ? "Generating..." : "Generate"}
           </button>
         </div>
       </form>
@@ -112,18 +114,15 @@ function GenerateActivityModal({ isOpen, onClose, onSaved }) {
         {loadingAI && <p className="status-message">Generating your activity, this can take a few seconds...</p>}
 
         {generatedActivity && (
-          <div className="activity-card card-ia" style={{ marginTop: "20px" }}>
-            <h3 className="card-title">{generatedActivity.title}</h3>
-            <p className="card-desc">{generatedActivity.description}</p>
-            <p className="card-meta">🎨 Materials: {generatedActivity.materials.join(", ")}</p>
-            <p className="card-meta">👶 Age range: {generatedActivity.ageRange} years</p>
+          <div className={`activity-card activity-preview ${ageClass(generatedActivity.ageRange)}`}>
+            <ActivityCardBody activity={generatedActivity} maxMaterials={Infinity} />
             <button
               type="button"
-              className="btn-generate"
+              className="btn btn-primary"
               onClick={handleSave}
               disabled={saving || saved}
             >
-              {saved ? "Saved ✓" : saving ? "Saving..." : "Save activity 💾"}
+              {saved ? "Saved" : saving ? "Saving..." : "Save activity"}
             </button>
           </div>
         )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { FaGithub } from "react-icons/fa";
+import { FaDice, FaWandMagicSparkles } from "react-icons/fa6";
 import api from "../services/api";
 import { errorToast, infoToast } from "../utils/toast";
 
@@ -51,7 +52,7 @@ function Header({ onGenerate }) {
       navigate(`/activities/${pick.id}`);
     } catch (err) {
       console.error(err);
-      errorToast("Could not pick a surprise 😢");
+      errorToast("Could not pick a surprise");
     } finally {
       setSurprising(false);
     }
@@ -91,10 +92,10 @@ function Header({ onGenerate }) {
             onClick={handleSurprise}
             disabled={surprising}
           >
-            🎲 Surprise me
+            <FaDice aria-hidden="true" /> Surprise me
           </button>
           <button type="button" className="btn btn-primary" onClick={handleGenerate}>
-            ✨ Generate with AI
+            <FaWandMagicSparkles aria-hidden="true" /> Generate with AI
           </button>
           <a
             href={REPOSITORY_URL}

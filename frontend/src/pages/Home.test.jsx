@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Home from "./Home";
 import api from "../services/api";
-import { errorToast, infoToast } from "../utils/toast";
+import { errorToast } from "../utils/toast";
 
 vi.mock("../services/api", async (importOriginal) => {
   const actual = await importOriginal();
@@ -55,8 +55,9 @@ describe("Home", () => {
     expect(await screen.findAllByText("Paper boats")).toHaveLength(1);
     expect(screen.getAllByText("Sock puppets")).toHaveLength(1);
     expect(api.get).toHaveBeenCalledWith("/activities");
-    expect(screen.getByText(/Materials: paper, water/)).toBeInTheDocument();
-    expect(screen.getByText(/Age range: 4-6 years/)).toBeInTheDocument();
+    expect(screen.getByText("paper")).toBeInTheDocument();
+    expect(screen.getByText("Ages 4-6")).toBeInTheDocument();
+    expect(screen.getByText("Showing 2 of 2 activities")).toBeInTheDocument();
   });
 
   it("links each card to its detail page", async () => {
@@ -67,53 +68,100 @@ describe("Home", () => {
     expect(link).toHaveAttribute("href", "/activities/1");
   });
 
-  it("filters by title", async () => {
+  it("colours each card by its age range", async () => {
+    renderHome();
+
+    const link = (await screen.findByText("Paper boats")).closest("a");
+
+    expect(link).toHaveClass("age-4-6");
+  });
+
+  it("shows at most three materials and counts the rest", async () => {
+    api.get.mockResolvedValue({
+      data: [{ ...boats, materials: ["paper", "water", "glue", "tape", "paint"] }],
+    });
+
+    renderHome();
+
+    expect(await screen.findByText("glue")).toBeInTheDocument();
+    expect(screen.queryByText("tape")).not.toBeInTheDocument();
+    expect(screen.getByText("+2 more")).toBeInTheDocument();
+  });
+
+  it("filters by title while typing", async () => {
     const user = renderHome();
     await screen.findByText("Paper boats");
 
-    await user.type(screen.getByPlaceholderText("Filter by title..."), "sock");
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.type(screen.getByRole("searchbox"), "sock");
 
     expect(screen.queryByText("Paper boats")).not.toBeInTheDocument();
     expect(screen.getByText("Sock puppets")).toBeInTheDocument();
+    expect(screen.getByText("Showing 1 of 2 activities")).toBeInTheDocument();
   });
 
-  it("filters by material", async () => {
+  it("finds activities by material", async () => {
     const user = renderHome();
     await screen.findByText("Paper boats");
 
-    await user.type(screen.getByPlaceholderText("Filter by material..."), "water");
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.type(screen.getByRole("searchbox"), "water");
 
     expect(screen.getByText("Paper boats")).toBeInTheDocument();
     expect(screen.queryByText("Sock puppets")).not.toBeInTheDocument();
   });
 
-  it("filters by overlapping age range", async () => {
+  it("filters by overlapping age range with the chips", async () => {
     const user = renderHome();
     await screen.findByText("Paper boats");
 
-    await user.selectOptions(screen.getByRole("combobox"), "4-6");
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.click(screen.getByRole("button", { name: "4-6 years" }));
 
     expect(screen.getByText("Paper boats")).toBeInTheDocument();
     expect(screen.queryByText("Sock puppets")).not.toBeInTheDocument();
   });
 
-  it("tells the user when nothing matches and restores the list on Clear", async () => {
+  it("tells the user when nothing matches and restores the list on Clear filters", async () => {
     const user = renderHome();
     await screen.findByText("Paper boats");
 
-    await user.type(screen.getByPlaceholderText("Filter by title..."), "zzz");
-    await user.click(screen.getByRole("button", { name: "Apply" }));
+    await user.type(screen.getByRole("searchbox"), "zzz");
 
     expect(screen.getByText("No activities found.")).toBeInTheDocument();
-    expect(infoToast).toHaveBeenCalledWith("No activities found with these filters.");
 
-    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
 
     expect(screen.getByText("Paper boats")).toBeInTheDocument();
     expect(screen.getByText("Sock puppets")).toBeInTheDocument();
+  });
+
+  it("opens the AI dialog from the hero button", async () => {
+    const onGenerate = vi.fn();
+    render(
+      <MemoryRouter>
+        <Home onGenerate={onGenerate} />
+      </MemoryRouter>
+    );
+    await screen.findByText("Paper boats");
+
+    await userEvent.click(screen.getByRole("button", { name: /Generate an activity with AI/ }));
+
+    expect(onGenerate).toHaveBeenCalledTimes(1);
+  });
+
+  it("reloads the list when refreshKey changes", async () => {
+    const { rerender } = render(
+      <MemoryRouter>
+        <Home refreshKey={0} />
+      </MemoryRouter>
+    );
+    await screen.findByText("Paper boats");
+
+    rerender(
+      <MemoryRouter>
+        <Home refreshKey={1} />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
   });
 
   it("shows an error with a retry button when the API call fails", async () => {

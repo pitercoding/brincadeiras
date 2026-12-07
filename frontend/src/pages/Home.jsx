@@ -1,27 +1,46 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import ActivityCard from "../components/ActivityCard";
 import ActivityFilter from "../components/ActivityFilter";
-import GenerateActivityModal from "../components/GenerateActivityModal";
 import LoadingMessage from "../components/LoadingMessage";
-import { errorToast, infoToast } from "../utils/toast";
+import { errorToast } from "../utils/toast";
 
-function Home() {
+const NO_FILTERS = { search: "", ageRange: "" };
+
+// An activity matches an age filter when their ranges overlap
+function matchesAge(activity, ageRange) {
+  if (!ageRange || !activity.ageRange) return true;
+  const [min, max] = ageRange.split("-").map(Number);
+  const [activityMin, activityMax] = activity.ageRange.split("-").map(Number);
+  return activityMax >= min && activityMin <= max;
+}
+
+function matchesSearch(activity, search) {
+  const term = search.trim().toLowerCase();
+  if (!term) return true;
+  return (
+    activity.title.toLowerCase().includes(term) ||
+    (activity.materials ?? []).some((m) => m.toLowerCase().includes(term))
+  );
+}
+
+/**
+ * @param refreshKey changes when the list must be reloaded (e.g. an AI activity was saved)
+ * @param onGenerate opens the "generate with AI" dialog owned by the app shell
+ */
+function Home({ refreshKey = 0, onGenerate = () => {} }) {
   const [activities, setActivities] = useState([]);
-  const [filtered, setFiltered] = useState([]);
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [showModal, setShowModal] = useState(false);
 
   const loadActivities = useCallback(() => {
     setLoading(true);
     setLoadFailed(false);
     return api
       .get("/activities")
-      .then((res) => {
-        setActivities(res.data);
-        setFiltered(res.data);
-      })
+      .then((res) => setActivities(res.data))
       .catch((err) => {
         console.error(err);
         setLoadFailed(true);
@@ -32,41 +51,15 @@ function Home() {
 
   useEffect(() => {
     loadActivities();
-  }, [loadActivities]);
+  }, [loadActivities, refreshKey]);
 
-  const filterActivities = ({ search, ageRange, material }) => {
-    const result = activities.filter((a) => {
-      const titleMatch = a.title.toLowerCase().includes(search.toLowerCase());
-      const materialMatch = material
-        ? a.materials?.some((m) =>
-            m.toLowerCase().includes(material.toLowerCase())
-          )
-        : true;
-
-      const ageMatch = ageRange
-        ? (() => {
-            if (!a.ageRange) return true;
-            const [min, max] = ageRange.split("-").map(Number);
-            const [activityMin, activityMax] = a.ageRange
-              .split("-")
-              .map(Number);
-            return activityMax >= min && activityMin <= max;
-          })()
-        : true;
-
-      return titleMatch && materialMatch && ageMatch;
-    });
-
-    setFiltered(result);
-
-    if (result.length === 0) {
-      infoToast("No activities found with these filters.");
-    }
-  };
-
-  const clearFilters = () => {
-    setFiltered(activities);
-  };
+  const filtered = useMemo(
+    () =>
+      activities.filter(
+        (a) => matchesSearch(a, filters.search) && matchesAge(a, filters.ageRange)
+      ),
+    [activities, filters]
+  );
 
   const renderList = () => {
     if (loading) return <LoadingMessage label="Loading activities..." />;
@@ -75,7 +68,7 @@ function Home() {
       return (
         <div className="status-message" role="alert">
           <p>Could not load the activities. Check your connection and try again.</p>
-          <button type="button" className="filter-btn" onClick={loadActivities}>
+          <button type="button" className="btn btn-primary" onClick={loadActivities}>
             Try again
           </button>
         </div>
@@ -100,47 +93,38 @@ function Home() {
     }
 
     return (
-      <div className="grid-container">
-        {filtered.map((a) => (
-          <Link
-            to={`/activities/${a.id}`}
-            className="activity-card"
-            key={a.id}
-          >
-            <h2 className="card-title">{a.title}</h2>
-            <p className="card-desc">{a.description}</p>
-            <p className="card-meta">
-              🎨 Materials: {a.materials.join(", ")}
-            </p>
-            <p className="card-meta">👶 Age range: {a.ageRange} years</p>
-          </Link>
-        ))}
-      </div>
+      <>
+        <p className="results-count" aria-live="polite">
+          Showing {filtered.length} of {activities.length} activities
+        </p>
+        <div className="grid-container">
+          {filtered.map((a) => (
+            <ActivityCard key={a.id} activity={a} />
+          ))}
+        </div>
+      </>
     );
   };
 
   return (
-    <div className="home-container content">
-      <div className="hero-wrapper">
-        <div className="hero-section">
-          <h1 className="hero-title">Creative Play Activities</h1>
-          <p className="hero-subtitle">
-            Find simple and fun activities that spark children's creativity.
-          </p>
+    <div className="home-container">
+      <section className="hero">
+        <h1 className="hero-title">Creative play, one idea at a time</h1>
+        <p className="hero-subtitle">
+          Find simple and fun activities that spark children's creativity, or let AI
+          invent a new one for you.
+        </p>
+        <div className="hero-actions">
+          <button type="button" className="btn btn-primary btn-large" onClick={onGenerate}>
+            ✨ Generate an activity with AI
+          </button>
+          <Link to="/new" className="btn btn-soft btn-large">
+            Add your own
+          </Link>
         </div>
+      </section>
 
-        <button onClick={() => setShowModal(true)} className="btn-generate-ai">
-          ✨ Generate Activity with AI
-        </button>
-      </div>
-
-      <ActivityFilter onFilter={filterActivities} onClear={clearFilters} />
-
-      <GenerateActivityModal
-        isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        onSaved={loadActivities}
-      />
+      <ActivityFilter filters={filters} onChange={setFilters} />
 
       {renderList()}
     </div>

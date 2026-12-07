@@ -42,6 +42,18 @@ services:
     depends_on:
       - backend
 
+  # Loads sample activities into the local database: docker compose run --rm seed
+  # The profile keeps it from starting with a plain "docker compose up".
+  seed:
+    image: brincadeiras-mongo
+    profiles: ["seed"]
+    volumes:
+      - ./mongo/seed.js:/seed/seed.js:ro
+    entrypoint: ["mongosh", "mongodb://mongo:27017/brincadeiras", "--quiet", "--file", "/seed/seed.js"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
 volumes:
   brincadeiras-mongo-data:
   brincadeiras-mongo-config:

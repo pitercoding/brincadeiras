@@ -1,5 +1,6 @@
 package com.brincadeiras.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.List;
@@ -23,6 +24,7 @@ public class Activity {
     private String ageRange;
 
     /** How the activity was created: MANUAL or AI. */
+    @Schema(allowableValues = {TYPE_MANUAL, TYPE_AI})
     private String type;
 
     public Activity() {}

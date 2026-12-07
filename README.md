@@ -55,7 +55,7 @@ Brincadeiras ("games" or "play activities" in Portuguese) is a full-stack web ap
 | Layer | Technology |
 | --- | --- |
 | Frontend | React 19, Vite 7, React Router 7, Axios, React Toastify, plain CSS |
-| Backend | Java 21, Spring Boot 4, Spring Security, Spring Data MongoDB |
+| Backend | Java 21, Spring Boot 4, Spring Security, Spring Data MongoDB, springdoc-openapi |
 | Database | MongoDB |
 | AI | OpenAI Chat Completions API (`gpt-4.1-mini`) |
 | Tests | JUnit and Mockito (backend), Vitest and Testing Library (frontend) |
@@ -78,6 +78,8 @@ flowchart LR
 
 ### API
 
+Interactive documentation (Swagger UI) is served by the backend at `/swagger-ui.html`, and the raw OpenAPI 3 document at `/v3/api-docs`. Locally that is http://localhost:8080/swagger-ui.html. Use the **Authorize** button to enter the admin key and try the edit and delete endpoints.
+
 | Method and path | Description | Access |
 | --- | --- | --- |
 | `GET /activities` | List all activities | Public |
@@ -88,6 +90,8 @@ flowchart LR
 | `PUT /activities/{id}` | Update an activity | Admin key |
 | `DELETE /activities/{id}` | Delete an activity | Admin key |
 | `GET /actuator/health` | Health check | Public |
+| `GET /v3/api-docs` | OpenAPI 3 document | Public |
+| `GET /swagger-ui.html` | Swagger UI | Public |
 
 ## Configuration
 
@@ -127,6 +131,7 @@ Then open:
 | --- | --- |
 | App | http://localhost:5173 |
 | API | http://localhost:8080/activities |
+| API docs (Swagger UI) | http://localhost:8080/swagger-ui.html |
 | Health check | http://localhost:8080/actuator/health |
 
 MongoDB is not published to the host; it is only reachable by the other containers.

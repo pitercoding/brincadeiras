@@ -117,7 +117,7 @@ function ActivityDetail() {
             : "Could not load the activity. Check your connection and try again."}
         </p>
         {loadError === "failed" && (
-          <button type="button" className="filter-btn" onClick={loadActivity}>
+          <button type="button" className="btn btn-primary" onClick={loadActivity}>
             Try again
           </button>
         )}

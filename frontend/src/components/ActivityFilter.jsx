@@ -1,94 +1,56 @@
-import { useState } from "react";
-import { infoToast } from "../utils/toast";
 import { AGE_RANGES } from "../services/api";
+import { ageClass } from "../utils/age";
 
-function ActivityFilter({ onFilter, onClear }) {
-  const [search, setSearch] = useState("");
-  const [ageRange, setAgeRange] = useState("");
-  const [material, setMaterial] = useState("");
-
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      applyFilters();
-    }
-  };
-
-  const applyFilters = () => {
-    if (!search && !ageRange && !material) {
-      infoToast("Add at least one filter to search 😉");
-    }
-    onFilter({ search, ageRange, material });
-  };
-
-  const clearFilters = () => {
-    setSearch("");
-    setAgeRange("");
-    setMaterial("");
-    onClear();
-  };
+/**
+ * Controlled filter bar: a search box (title or material) and age range chips.
+ * The parent owns the state and filters the list as the user types.
+ */
+function ActivityFilter({ filters, onChange }) {
+  const { search, ageRange } = filters;
+  const hasFilters = Boolean(search || ageRange);
 
   return (
-    <div>
-      {/* Hamburger button: only visible on mobile */}
-      <button
-        className="hamburger-btn"
-        onClick={() => setMenuOpen(!menuOpen)}
-        aria-expanded={menuOpen}
-        aria-controls="activity-filters"
-      >
-        ☰ Filters
-      </button>
+    <div className="filter-card" role="search">
+      <input
+        type="search"
+        placeholder="Search by title or material..."
+        aria-label="Search by title or material"
+        value={search}
+        onChange={(e) => onChange({ ...filters, search: e.target.value })}
+        className="filter-input"
+      />
 
-      {/* Filters container */}
-      <div
-        id="activity-filters"
-        role="search"
-        className={`filter-container ${menuOpen ? "show" : ""}`}
-      >
-        <select
-          value={ageRange}
-          onChange={(e) => setAgeRange(e.target.value)}
-          aria-label="Age range"
-          className="filter-select"
+      <div className="chip-row" role="group" aria-label="Age range">
+        <button
+          type="button"
+          className={`chip ${ageRange === "" ? "selected" : ""}`}
+          aria-pressed={ageRange === ""}
+          onClick={() => onChange({ ...filters, ageRange: "" })}
         >
-          <option value="">All ages</option>
-          {AGE_RANGES.map((range) => (
-            <option key={range} value={range}>
-              {range} years
-            </option>
-          ))}
-        </select>
-
-        <input
-          type="text"
-          placeholder="Filter by title..."
-          aria-label="Filter by title"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={handleKeyDown}
-          className="filter-input"
-        />
-
-        <input
-          type="text"
-          placeholder="Filter by material..."
-          aria-label="Filter by material"
-          value={material}
-          onChange={(e) => setMaterial(e.target.value)}
-          onKeyDown={handleKeyDown}
-          className="filter-input"
-        />
-
-        <button onClick={applyFilters} className="filter-btn">
-          Apply
+          All ages
         </button>
-
-        <button onClick={clearFilters} className="filter-btn clear">
-          Clear
-        </button>
+        {AGE_RANGES.map((range) => (
+          <button
+            key={range}
+            type="button"
+            className={`chip ${ageClass(range)} ${ageRange === range ? "selected" : ""}`}
+            aria-pressed={ageRange === range}
+            onClick={() => onChange({ ...filters, ageRange: range })}
+          >
+            {range} years
+          </button>
+        ))}
       </div>
+
+      {hasFilters && (
+        <button
+          type="button"
+          className="btn btn-soft"
+          onClick={() => onChange({ search: "", ageRange: "" })}
+        >
+          Clear filters
+        </button>
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import NewActivity from "./NewActivity";
 import api from "../services/api";
-import { toast } from "react-toastify";
+import { errorToast, successToast } from "../utils/toast";
 
 vi.mock("../services/api", async (importOriginal) => {
   const actual = await importOriginal();
@@ -14,8 +14,10 @@ vi.mock("../services/api", async (importOriginal) => {
   };
 });
 
-vi.mock("react-toastify", () => ({
-  toast: { error: vi.fn(), success: vi.fn() },
+vi.mock("../utils/toast", () => ({
+  errorToast: vi.fn(),
+  successToast: vi.fn(),
+  infoToast: vi.fn(),
 }));
 
 function setup() {
@@ -47,7 +49,7 @@ describe("NewActivity", () => {
 
     await submit(user);
 
-    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("title"));
+    expect(errorToast).toHaveBeenCalledWith(expect.stringContaining("title"));
     expect(api.post).not.toHaveBeenCalled();
   });
 
@@ -57,7 +59,7 @@ describe("NewActivity", () => {
     await fillForm(user, { title: "Paper boats", description: "Fold paper", materials: "paper" });
     await submit(user);
 
-    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("age range"));
+    expect(errorToast).toHaveBeenCalledWith(expect.stringContaining("age range"));
     expect(api.post).not.toHaveBeenCalled();
   });
 
@@ -79,7 +81,7 @@ describe("NewActivity", () => {
       materials: ["paper", "water"],
       ageRange: "4-6",
     });
-    expect(toast.success).toHaveBeenCalled();
+    expect(successToast).toHaveBeenCalled();
     expect(await screen.findByText("home page")).toBeInTheDocument();
   });
 
@@ -96,7 +98,7 @@ describe("NewActivity", () => {
     });
     await submit(user);
 
-    expect(toast.error).toHaveBeenCalledWith("title: size must be between 3 and 100");
+    expect(errorToast).toHaveBeenCalledWith("title: size must be between 3 and 100");
     expect(screen.getByRole("heading", { name: "New Activity" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create Activity" })).toBeEnabled();
   });

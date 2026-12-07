@@ -1,7 +1,7 @@
 import { useState } from "react";
 import api, { AGE_RANGES } from "../services/api";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { errorToast, successToast } from "../utils/toast";
 
 function NewActivity() {
   const [title, setTitle] = useState("");
@@ -15,19 +15,19 @@ function NewActivity() {
   // Validation
   const validateFields = () => {
     if (!title.trim()) {
-      toast.error("Please enter a title");
+      errorToast("Please enter a title");
       return false;
     }
     if (!description.trim()) {
-      toast.error("The description cannot be empty");
+      errorToast("The description cannot be empty");
       return false;
     }
     if (!materials.trim()) {
-      toast.error("Add at least one material");
+      errorToast("Add at least one material");
       return false;
     }
     if (!ageRange.trim()) {
-      toast.error("Select an age range");
+      errorToast("Select an age range");
       return false;
     }
     return true;
@@ -47,7 +47,7 @@ function NewActivity() {
         ageRange: ageRange.trim(),
       });
 
-      toast.success("Activity created successfully!");
+      successToast("Activity created successfully!");
       setTitle("");
       setDescription("");
       setMaterials("");
@@ -57,7 +57,7 @@ function NewActivity() {
       navigate("/");
     } catch (err) {
       console.error(err.response?.data);
-      toast.error(err.response?.data?.message || "Error creating the activity");
+      errorToast(err.response?.data?.message || "Error creating the activity");
     } finally {
       setLoading(false);
     }

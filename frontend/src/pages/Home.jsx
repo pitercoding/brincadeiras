@@ -6,6 +6,7 @@ import ActivityCard from "../components/ActivityCard";
 import ActivityFilter from "../components/ActivityFilter";
 import LoadingMessage from "../components/LoadingMessage";
 import { errorToast } from "../utils/toast";
+import usePageMeta from "../hooks/usePageMeta";
 
 const NO_FILTERS = { search: "", ageRange: "" };
 
@@ -31,6 +32,8 @@ function matchesSearch(activity, search) {
  * @param onGenerate opens the "generate with AI" dialog owned by the app shell
  */
 function Home({ refreshKey = 0, onGenerate = () => {} }) {
+  usePageMeta({ path: "/" });
+
   const [activities, setActivities] = useState([]);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [loading, setLoading] = useState(true);

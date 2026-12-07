@@ -2,8 +2,15 @@ import { useState } from "react";
 import api, { AGE_RANGES } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { errorToast, successToast } from "../utils/toast";
+import usePageMeta from "../hooks/usePageMeta";
 
 function NewActivity() {
+  usePageMeta({
+    title: "Add an activity",
+    description: "Share a play idea: add a new activity with its materials and age range.",
+    path: "/new",
+  });
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [materials, setMaterials] = useState("");

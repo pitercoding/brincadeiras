@@ -6,6 +6,7 @@ import LoadingMessage from "../components/LoadingMessage";
 import Modal from "../components/Modal";
 import { FaArrowLeft, FaPen, FaTrash, FaFloppyDisk } from "react-icons/fa6";
 import { ageClass } from "../utils/age";
+import usePageMeta from "../hooks/usePageMeta";
 
 function ActivityDetail() {
   const { id } = useParams();
@@ -14,6 +15,11 @@ function ActivityDetail() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({});
   const [loading, setLoading] = useState(true);
+  usePageMeta({
+    title: activity?.title ?? "Activity",
+    description: activity?.description,
+    path: `/activities/${id}`,
+  });
   const [loadError, setLoadError] = useState(null); // "not-found" | "failed" | null
   const [showConfirm, setShowConfirm] = useState(false);
   const [adminKey, setAdminKey] = useState(

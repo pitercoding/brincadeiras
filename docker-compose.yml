@@ -9,6 +9,7 @@ services:
     build: ./mongo
     volumes:
       - brincadeiras-mongo-data:/data/db
+      - brincadeiras-mongo-config:/data/configdb
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
@@ -43,3 +44,4 @@ services:
 
 volumes:
   brincadeiras-mongo-data:
+  brincadeiras-mongo-config:

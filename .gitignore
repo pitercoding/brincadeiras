@@ -71,3 +71,5 @@ desktop.ini
 *.tmp
 *.bak
 *.orig
+# Template for docker compose variables is tracked
+!/.env.example
